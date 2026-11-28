@@ -35,9 +35,9 @@ ernestdefoe-xname:
       hours: "{count}h"
       minutes: "{count}m"
     event:
-      on_sent: "{user} set messages to disappear {duration} after they're sent."
-      on_read: "{user} set messages to disappear {duration} after they're read."
-      off: "{user} turned off disappearing messages."
+      on_sent: "{name} set messages to disappear {duration} after they're sent."
+      on_read: "{name} set messages to disappear {duration} after they're read."
+      off: "{name} turned off disappearing messages."
       someone: Someone
     dialog_list:
       no_messages: No messages

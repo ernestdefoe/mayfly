@@ -39,6 +39,8 @@ export function remaining(ms: number): Remaining {
 
   if (seconds >= 86400) return { unit: 'days', count: Math.floor(seconds / 86400) };
   if (seconds >= 3600) return { unit: 'hours', count: Math.floor(seconds / 3600) };
+  // 59 minutes and change rounds up to an hour, never "60m".
+  if (seconds > 3540) return { unit: 'hours', count: 1 };
   if (seconds > 60) return { unit: 'minutes', count: Math.ceil(seconds / 60) };
 
   return { unit: 'seconds', count: seconds, clock: seconds === 60 ? '1:00' : `0:${String(seconds).padStart(2, '0')}` };

@@ -25,6 +25,8 @@ test('remaining time as the clock shows it', () => {
   assert.deepEqual(remaining(2 * 86400000), { unit: 'days', count: 2 });
   assert.deepEqual(remaining(5 * 3600000 + 5), { unit: 'hours', count: 5 });
   assert.deepEqual(remaining(90000), { unit: 'minutes', count: 2 });
+  assert.deepEqual(remaining(3599000), { unit: 'hours', count: 1 });
+  assert.deepEqual(remaining(3539000), { unit: 'minutes', count: 59 });
   assert.equal((remaining(42000) as { clock: string }).clock, '0:42');
   assert.equal((remaining(60000) as { clock: string }).clock, '1:00');
   assert.equal((remaining(0) as { clock: string }).clock, '0:00');

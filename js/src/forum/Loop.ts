@@ -25,6 +25,8 @@ export default class Loop {
   protected lastPoll = Date.now();
   protected channel: Channel | null = null;
   protected handlers: Record<string, (data: any) => void> = {};
+  /** The timed messages the last tick saw, so a change (first load, more loaded, one arriving) ticks at once. */
+  protected seen = '';
 
   constructor(protected stream: StreamLike) {}
 
@@ -33,13 +35,22 @@ export default class Loop {
 
     if (this.channel) {
       this.handlers = {
-        xnameRemoved: (data: { dialogId: string; ids: string[] }) => this.ours(data) && data.ids.forEach((id) => leave(id)),
-        xnameExpiry: (data: { dialogId: string; expiries: Record<string, string> }) => this.ours(data) && this.started(data.expiries),
-        xnameTimer: (data: { dialogId: string }) => this.ours(data) && this.reloadDialog(),
+        xnameRemoved: (data: { dialogId: string; ids: string[] }) => {
+          if (this.ours(data)) data.ids.forEach((id) => leave(id));
+        },
+        xnameExpiry: (data: { dialogId: string; expiries: Record<string, string> }) => {
+          if (this.ours(data)) this.started(data.expiries);
+        },
+        xnameTimer: (data: { dialogId: string }) => {
+          if (this.ours(data)) this.reloadDialog();
+        },
       };
 
       Object.entries(this.handlers).forEach(([event, fn]) => this.channel!.bind(event, fn));
     }
+
+    // The conversation may have come from the list, which doesn't carry the timer notes.
+    if (this.stream.attrs.dialog.attribute('xnameEvents') === undefined) this.reloadDialog();
 
     this.tick();
   }
@@ -50,6 +61,18 @@ export default class Loop {
 
     if (this.channel) Object.entries(this.handlers).forEach(([event, fn]) => this.channel!.unbind(event, fn));
     this.channel = null;
+  }
+
+  /** After each redraw of the stream: tick now if its disappearing messages have changed. */
+  nudge(): void {
+    if (this.timer === null || this.key(this.timed()) === this.seen) return;
+
+    window.clearTimeout(this.timer);
+    this.tick();
+  }
+
+  protected key(messages: Model[]): string {
+    return messages.map((message) => `${message.id()}:${message.attribute('xnameEndsAt') ?? ''}`).join(',');
   }
 
   protected ours(data: { dialogId: string }): boolean {
@@ -65,6 +88,7 @@ export default class Loop {
     const messages = this.timed();
 
     this.startOwnCountdowns(messages, now);
+    this.seen = this.key(messages);
 
     messages.forEach((message) => {
       if (!leaving.has(message.id()!) && expired(timerAttrs(message), now)) leave(message.id()!);

@@ -22,10 +22,10 @@ export function eventRow(event: TimerEvent): Mithril.Children {
   const user = event.name ?? app.translator.trans('ernestdefoe-xname.forum.event.someone', {}, true);
   const text = event.seconds
     ? app.translator.trans(`ernestdefoe-xname.forum.event.${event.mode === READ ? 'on_read' : 'on_sent'}`, {
-        user,
+        name: user,
         duration: durationLabel(event.seconds),
       })
-    : app.translator.trans('ernestdefoe-xname.forum.event.off', { user });
+    : app.translator.trans('ernestdefoe-xname.forum.event.off', { name: user });
 
   return (
     <div className="Xname-event" key={`xname-event-${event.id}`}>

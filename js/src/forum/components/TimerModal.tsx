@@ -37,7 +37,7 @@ export default class TimerModal extends FormModal<TimerModalAttrs> {
 
     return (
       <div className="Modal-body">
-        <p className="helpText">{app.translator.trans('ernestdefoe-xname.forum.timer_modal.intro')}</p>
+        <p className="helpText Xname-intro">{app.translator.trans('ernestdefoe-xname.forum.timer_modal.intro')}</p>
 
         <fieldset className="Form-group Xname-choices">
           <legend>{app.translator.trans('ernestdefoe-xname.forum.timer_modal.duration_label')}</legend>

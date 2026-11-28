@@ -27,6 +27,10 @@ export default function applyStream() {
     this.xnameLoop.start();
   });
 
+  extendLazy(STREAM, 'onupdate', function (this: Stream) {
+    this.xnameLoop?.nudge();
+  });
+
   extendLazy(STREAM, 'onremove', function (this: Stream) {
     this.xnameLoop?.stop();
   });
