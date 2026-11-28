@@ -73,8 +73,9 @@ function withEventNotes(this: Stream, original: () => Mithril.Children[]) {
 function withFadeAndNotes(this: Stream, original: (message: Model) => Mithril.Vnode<any, any>, message: Model) {
   const id = message.id()!;
 
-  // A message that has gone keeps no place in the stream; holes are allowed in Mithril's keyed lists.
-  if (gone.has(id)) return null;
+  // A message that has gone keeps no place in the stream. Core's message list is keyed and Mithril allows no
+  // holes in a keyed list, so it leaves an empty fragment under its key rather than null.
+  if (gone.has(id)) return m.fragment({ key: id }, []);
 
   const vnode = original(message);
   const notes = this.mayflyPlaced?.before.get(id);
