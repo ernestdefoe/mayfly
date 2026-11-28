@@ -56,14 +56,15 @@ function withEventNotes(this: Stream, original: () => Mithril.Children[]) {
   const items = original();
 
   if (this.mayflyPlaced.after.length) {
-    const reply = items.findIndex((item) => (item as Mithril.Vnode)?.key === 'reply');
+    // Right after the messages, before anything other extensions add below them (a typing indicator).
+    const log = items.findIndex((item) => (item as Mithril.Vnode)?.key === 'log');
     const notes = (
       <div className="MessageStream-item Mayfly-events" key="mayfly-events">
         {this.mayflyPlaced.after.map(eventRow)}
       </div>
     );
 
-    items.splice(reply === -1 ? items.length : reply, 0, notes);
+    items.splice(log === -1 ? items.length : log + 1, 0, notes);
   }
 
   return items;
