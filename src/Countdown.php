@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname;
+namespace ErnestDefoe\Mayfly;
 
 use Carbon\Carbon;
-use ErnestDefoe\Xname\Event\CountdownsStarted;
-use ErnestDefoe\Xname\Model\MessageExpiry;
-use ErnestDefoe\Xname\Model\ReadExpiry;
+use ErnestDefoe\Mayfly\Event\CountdownsStarted;
+use ErnestDefoe\Mayfly\Model\MessageExpiry;
+use ErnestDefoe\Mayfly\Model\ReadExpiry;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;

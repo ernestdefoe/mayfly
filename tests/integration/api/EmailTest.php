@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname\Tests\integration\api;
+namespace ErnestDefoe\Mayfly\Tests\integration\api;
 
-use ErnestDefoe\Xname\Tests\integration\XnameTestCase;
+use ErnestDefoe\Mayfly\Tests\integration\MayflyTestCase;
 use Flarum\Formatter\Formatter;
 use Flarum\Http\UrlGenerator;
 use Flarum\Locale\TranslatorInterface;
@@ -13,7 +13,7 @@ use Flarum\Messages\Notification\MessageReceivedBlueprint;
 use Illuminate\Contracts\View\Factory;
 use PHPUnit\Framework\Attributes\Test;
 
-class EmailTest extends XnameTestCase
+class EmailTest extends MayflyTestCase
 {
     protected function render(int $messageId, string $view): string
     {
@@ -44,7 +44,7 @@ class EmailTest extends XnameTestCase
             $email = $this->render($id, $view);
 
             $this->assertStringNotContainsString('Top secret plans', $email, $view);
-            $this->assertStringContainsString("ernestdefoe-xname.email.{$view}_body", $email, $view);
+            $this->assertStringContainsString("ernestdefoe-mayfly.email.{$view}_body", $email, $view);
             $this->assertStringNotContainsString('flarum-messages.email.message_received', $email, $view);
         }
     }

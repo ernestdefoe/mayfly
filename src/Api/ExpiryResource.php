@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname\Api;
+namespace ErnestDefoe\Mayfly\Api;
 
-use ErnestDefoe\Xname\Model\MessageExpiry;
+use ErnestDefoe\Mayfly\Model\MessageExpiry;
 use Flarum\Api\Context;
 use Flarum\Api\Endpoint;
 use Flarum\Api\Resource\AbstractDatabaseResource;
@@ -13,8 +13,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
 /**
- * The `xname-expiries` type, for forums without flarum/realtime: an open conversation asks about the
- * disappearing messages it shows, `GET /api/xname-expiries?filter[messages]=12,13`. A message missing
+ * The `mayfly-expiries` type, for forums without flarum/realtime: an open conversation asks about the
+ * disappearing messages it shows, `GET /api/mayfly-expiries?filter[messages]=12,13`. A message missing
  * from the answer is gone (it fades out); the others say when the reader's copy goes. Ids and times
  * only, never text, and only for messages the reader can still see (Search\ExpirySearcher).
  *
@@ -27,7 +27,7 @@ class ExpiryResource extends AbstractDatabaseResource
 
     public function type(): string
     {
-        return 'xname-expiries';
+        return 'mayfly-expiries';
     }
 
     public function model(): string

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname\Api;
+namespace ErnestDefoe\Mayfly\Api;
 
-use ErnestDefoe\Xname\Model\DialogTimer;
-use ErnestDefoe\Xname\Model\TimerEvent;
-use ErnestDefoe\Xname\Timer;
+use ErnestDefoe\Mayfly\Model\DialogTimer;
+use ErnestDefoe\Mayfly\Model\TimerEvent;
+use ErnestDefoe\Mayfly\Timer;
 use Flarum\Api\Context;
 use Flarum\Api\Endpoint\Show;
 use Flarum\Api\Endpoint\Update;
@@ -33,24 +33,24 @@ class DialogFields
         $primary = fn (Dialog $dialog, Context $context): bool => $context->collection instanceof DialogResource;
 
         return [
-            Schema\Integer::make('xnameSeconds')
+            Schema\Integer::make('mayflySeconds')
                 ->nullable()
                 ->visible($primary)
                 ->get(fn (Dialog $dialog) => $this->current($dialog)[0] ?? null),
-            Schema\Str::make('xnameMode')
+            Schema\Str::make('mayflyMode')
                 ->nullable()
                 ->visible($primary)
                 ->get(fn (Dialog $dialog) => $this->current($dialog)[1] ?? null),
-            Schema\Boolean::make('xnameForced')
+            Schema\Boolean::make('mayflyForced')
                 ->visible($primary)
                 ->get(fn () => $this->timer->enabled() && $this->timer->forced() !== null),
-            Schema\Boolean::make('xnameCanSet')
+            Schema\Boolean::make('mayflyCanSet')
                 ->visible($primary)
                 ->get(fn (Dialog $dialog, Context $context) => $this->setTimer->allowed($context->getActor())),
-            Schema\Arr::make('xnameEvents')
+            Schema\Arr::make('mayflyEvents')
                 ->visible(fn (Dialog $dialog, Context $context) => $context->endpoint instanceof Show || $context->endpoint instanceof Update)
                 ->get(fn (Dialog $dialog) => $this->events($dialog)),
-            Schema\Arr::make('xnameTimer')
+            Schema\Arr::make('mayflyTimer')
                 ->writableOnUpdate()
                 ->hidden()
                 ->set(fn (Dialog $dialog, mixed $value, Context $context) => ($this->setTimer)($dialog, $value, $context->getActor())),
@@ -61,7 +61,7 @@ class DialogFields
     protected function current(Dialog $dialog): ?array
     {
         /** @var DialogTimer|null $row */
-        $row = $dialog->getRelationValue('xnameTimer');
+        $row = $dialog->getRelationValue('mayflyTimer');
 
         return $this->timer->forDialog($row);
     }

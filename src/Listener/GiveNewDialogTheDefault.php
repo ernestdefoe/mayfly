@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname\Listener;
+namespace ErnestDefoe\Mayfly\Listener;
 
 use Carbon\Carbon;
-use ErnestDefoe\Xname\Model\DialogTimer;
-use ErnestDefoe\Xname\Timer;
+use ErnestDefoe\Mayfly\Model\DialogTimer;
+use ErnestDefoe\Mayfly\Timer;
 use Flarum\Messages\Dialog;
 
 /**

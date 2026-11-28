@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname\Copies;
+namespace ErnestDefoe\Mayfly\Copies;
 
-use ErnestDefoe\Xname\Event\MessagesExpiring;
+use ErnestDefoe\Mayfly\Event\MessagesExpiring;
 use Illuminate\Database\ConnectionInterface;
 
 /**

@@ -3,26 +3,26 @@
 declare(strict_types=1);
 
 /*
- * Xname: disappearing messages for flarum/messages. A conversation has a timer (ephemeral_dialogs); each
+ * Mayfly: disappearing messages for flarum/messages. A conversation has a timer (ephemeral_dialogs); each
  * message sent under it gets an expiry row as it is saved (ephemeral_message_expiry), so no message sent
  * before a timer was on ever disappears. "From reading" mode starts each recipient's countdown from their
  * read state (ephemeral_reads). An expired message is hidden at once by its visibility scope and deleted,
- * with its notifications and every copy other extensions keep, by the scheduled xname:purge.
+ * with its notifications and every copy other extensions keep, by the scheduled mayfly:purge.
  *
  * 🚨 String literals only below, never one of our class constants read at load time: it would autoload
  * during boot and fatal every request while a deploy swaps composer's autoload map.
  */
 
-use ErnestDefoe\Xname\Access;
-use ErnestDefoe\Xname\Api;
-use ErnestDefoe\Xname\Console\PurgeCommand;
-use ErnestDefoe\Xname\Copies;
-use ErnestDefoe\Xname\Listener;
-use ErnestDefoe\Xname\Model\DialogTimer;
-use ErnestDefoe\Xname\Model\MessageExpiry;
-use ErnestDefoe\Xname\Model\ReadExpiry;
-use ErnestDefoe\Xname\Realtime\PushToMembers;
-use ErnestDefoe\Xname\Search;
+use ErnestDefoe\Mayfly\Access;
+use ErnestDefoe\Mayfly\Api;
+use ErnestDefoe\Mayfly\Console\PurgeCommand;
+use ErnestDefoe\Mayfly\Copies;
+use ErnestDefoe\Mayfly\Listener;
+use ErnestDefoe\Mayfly\Model\DialogTimer;
+use ErnestDefoe\Mayfly\Model\MessageExpiry;
+use ErnestDefoe\Mayfly\Model\ReadExpiry;
+use ErnestDefoe\Mayfly\Realtime\PushToMembers;
+use ErnestDefoe\Mayfly\Search;
 use Flarum\Api\Endpoint;
 use Flarum\Api\Resource\ForumResource;
 use Flarum\Extend;
@@ -50,20 +50,20 @@ return [
         ->extendNamespace('flarum-messages', __DIR__.'/views'),
 
     (new Extend\Settings())
-        ->default('ernestdefoe-xname.enabled', true)
-        ->default('ernestdefoe-xname.default_seconds', 0)
-        ->default('ernestdefoe-xname.default_mode', 'sent')
-        ->default('ernestdefoe-xname.max_seconds', 2419200)
-        ->default('ernestdefoe-xname.read_mode', true)
-        ->default('ernestdefoe-xname.forced_seconds', 0)
-        ->default('ernestdefoe-xname.forced_mode', 'sent'),
+        ->default('ernestdefoe-mayfly.enabled', true)
+        ->default('ernestdefoe-mayfly.default_seconds', 0)
+        ->default('ernestdefoe-mayfly.default_mode', 'sent')
+        ->default('ernestdefoe-mayfly.max_seconds', 2419200)
+        ->default('ernestdefoe-mayfly.read_mode', true)
+        ->default('ernestdefoe-mayfly.forced_seconds', 0)
+        ->default('ernestdefoe-mayfly.forced_mode', 'sent'),
 
     (new Extend\Model(Dialog::class))
-        ->hasOne('xnameTimer', DialogTimer::class, 'dialog_id'),
+        ->hasOne('mayflyTimer', DialogTimer::class, 'dialog_id'),
 
     (new Extend\Model(DialogMessage::class))
-        ->hasOne('xnameExpiry', MessageExpiry::class, 'message_id')
-        ->hasMany('xnameReads', ReadExpiry::class, 'message_id'),
+        ->hasOne('mayflyExpiry', MessageExpiry::class, 'message_id')
+        ->hasMany('mayflyReads', ReadExpiry::class, 'message_id'),
 
     (new Extend\ModelVisibility(DialogMessage::class))
         ->scope(Access\HideExpiredMessages::class),
@@ -103,9 +103,9 @@ return [
             (new Extend\Event())->subscribe(PushToMembers::class),
         ])
         ->whenExtensionEnabled('ernestdefoe-rosetta', fn () => [
-            (new Extend\Event())->listen('ErnestDefoe\Xname\Event\MessagesExpiring', Copies\DeleteRosettaTranslations::class),
+            (new Extend\Event())->listen('ErnestDefoe\Mayfly\Event\MessagesExpiring', Copies\DeleteRosettaTranslations::class),
         ])
         ->whenExtensionEnabled('ernestdefoe-ai-helper', fn () => [
-            (new Extend\Event())->listen('ErnestDefoe\Xname\Event\MessagesExpiring', Copies\DeleteAiHelperTriage::class),
+            (new Extend\Event())->listen('ErnestDefoe\Mayfly\Event\MessagesExpiring', Copies\DeleteAiHelperTriage::class),
         ]),
 ];

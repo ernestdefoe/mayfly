@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname\Tests\integration;
+namespace ErnestDefoe\Mayfly\Tests\integration;
 
 use Carbon\Carbon;
-use ErnestDefoe\Xname\Purge;
+use ErnestDefoe\Mayfly\Purge;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
 use Flarum\Testing\integration\TestCase;
 use Flarum\User\User;
@@ -15,7 +15,7 @@ use Flarum\User\User;
  * Dialog 2: ana, bob and cat. Messages are sent through the API, as members send them, so every event
  * fires; the clock is moved with Carbon::setTestNow.
  */
-abstract class XnameTestCase extends TestCase
+abstract class MayflyTestCase extends TestCase
 {
     use RetrievesAuthorizedUsers;
 
@@ -25,7 +25,7 @@ abstract class XnameTestCase extends TestCase
 
         Carbon::setTestNow('2026-11-28 12:00:00');
 
-        $this->extension('flarum-messages', 'ernestdefoe-xname');
+        $this->extension('flarum-messages', 'ernestdefoe-mayfly');
 
         $user = fn (int $id, string $name) => ['id' => $id, 'username' => $name, 'email' => "$name@machine.local", 'is_email_confirmed' => 1];
         $member = fn (int $dialog, int $user) => ['dialog_id' => $dialog, 'user_id' => $user, 'joined_at' => Carbon::now(), 'last_read_message_id' => 0];
@@ -80,7 +80,7 @@ abstract class XnameTestCase extends TestCase
         return $this->call('PATCH', "/api/dialogs/$dialog", $actor, ['data' => [
             'type' => 'dialogs',
             'id' => (string) $dialog,
-            'attributes' => ['xnameTimer' => ['seconds' => $seconds, 'mode' => $mode]],
+            'attributes' => ['mayflyTimer' => ['seconds' => $seconds, 'mode' => $mode]],
         ]]);
     }
 

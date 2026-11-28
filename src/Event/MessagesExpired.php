@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname\Event;
+namespace ErnestDefoe\Mayfly\Event;
 
 /**
  * Messages that are gone, by conversation.

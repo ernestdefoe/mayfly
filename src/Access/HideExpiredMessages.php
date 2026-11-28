@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname\Access;
+namespace ErnestDefoe\Mayfly\Access;
 
 use Carbon\Carbon;
 use Flarum\User\User;

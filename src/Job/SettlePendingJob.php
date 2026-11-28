@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname\Job;
+namespace ErnestDefoe\Mayfly\Job;
 
-use ErnestDefoe\Xname\Countdown;
+use ErnestDefoe\Mayfly\Countdown;
 use Flarum\Queue\AbstractJob;
 
 class SettlePendingJob extends AbstractJob

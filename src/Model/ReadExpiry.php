@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname\Model;
+namespace ErnestDefoe\Mayfly\Model;
 
 use Carbon\Carbon;
 use Flarum\Database\AbstractModel;

@@ -15,20 +15,20 @@ export interface TimerEvent {
 }
 
 export function dialogEvents(dialog: Model): TimerEvent[] {
-  return dialog.attribute<TimerEvent[] | undefined>('xnameEvents') || [];
+  return dialog.attribute<TimerEvent[] | undefined>('mayflyEvents') || [];
 }
 
 export function eventRow(event: TimerEvent): Mithril.Children {
-  const user = event.name ?? app.translator.trans('ernestdefoe-xname.forum.event.someone', {}, true);
+  const user = event.name ?? app.translator.trans('ernestdefoe-mayfly.forum.event.someone', {}, true);
   const text = event.seconds
-    ? app.translator.trans(`ernestdefoe-xname.forum.event.${event.mode === READ ? 'on_read' : 'on_sent'}`, {
+    ? app.translator.trans(`ernestdefoe-mayfly.forum.event.${event.mode === READ ? 'on_read' : 'on_sent'}`, {
         name: user,
         duration: durationLabel(event.seconds),
       })
-    : app.translator.trans('ernestdefoe-xname.forum.event.off', { name: user });
+    : app.translator.trans('ernestdefoe-mayfly.forum.event.off', { name: user });
 
   return (
-    <div className="Xname-event" key={`xname-event-${event.id}`}>
+    <div className="Mayfly-event" key={`mayfly-event-${event.id}`}>
       <Icon name="fas fa-hourglass-half" />
       <span>{text}</span>
     </div>

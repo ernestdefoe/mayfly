@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname\Console;
+namespace ErnestDefoe\Mayfly\Console;
 
-use ErnestDefoe\Xname\Purge;
+use ErnestDefoe\Mayfly\Purge;
 use Illuminate\Console\Command;
 
 /** Every minute: deletes the messages whose time has run out. */
 class PurgeCommand extends Command
 {
-    protected $signature = 'xname:purge';
+    protected $signature = 'mayfly:purge';
 
     protected $description = 'Delete disappearing messages whose time has run out.';
 

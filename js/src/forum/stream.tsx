@@ -9,8 +9,8 @@ import { dialogEvents, eventRow, placeEvents, type TimerEvent } from './events';
 import { gone, heights, leaving } from './leaving';
 
 type Stream = StreamLike & {
-  xnameLoop?: Loop;
-  xnamePlaced?: { before: Map<string, TimerEvent[]>; after: TimerEvent[] };
+  mayflyLoop?: Loop;
+  mayflyPlaced?: { before: Map<string, TimerEvent[]>; after: TimerEvent[] };
   attrs: StreamLike['attrs'] & { dialog: Model & { messageRelationshipId(name: string): string | undefined }; state: { atNewestEnd(): boolean } };
 };
 
@@ -23,16 +23,16 @@ const MESSAGE = 'ext:flarum/messages/forum/components/Message';
  */
 export default function applyStream() {
   extendLazy(STREAM, 'oncreate', function (this: Stream) {
-    this.xnameLoop = new Loop(this);
-    this.xnameLoop.start();
+    this.mayflyLoop = new Loop(this);
+    this.mayflyLoop.start();
   });
 
   extendLazy(STREAM, 'onupdate', function (this: Stream) {
-    this.xnameLoop?.nudge();
+    this.mayflyLoop?.nudge();
   });
 
   extendLazy(STREAM, 'onremove', function (this: Stream) {
-    this.xnameLoop?.stop();
+    this.mayflyLoop?.stop();
   });
 
   overrideLazy(STREAM, 'content', function (this: Stream, original: () => Mithril.Children[]) {
@@ -42,15 +42,15 @@ export default function applyStream() {
       .sort((a, b) => (a.attribute<number>('number') ?? 0) - (b.attribute<number>('number') ?? 0));
     const first = this.attrs.dialog.messageRelationshipId('firstMessage');
 
-    this.xnamePlaced = placeEvents(dialogEvents(this.attrs.dialog), messages, !first || messages[0]?.id() === first, this.attrs.state.atNewestEnd());
+    this.mayflyPlaced = placeEvents(dialogEvents(this.attrs.dialog), messages, !first || messages[0]?.id() === first, this.attrs.state.atNewestEnd());
 
     const items = original();
 
-    if (this.xnamePlaced.after.length) {
+    if (this.mayflyPlaced.after.length) {
       const reply = items.findIndex((item) => (item as Mithril.Vnode)?.key === 'reply');
       const notes = (
-        <div className="MessageStream-item Xname-events" key="xname-events">
-          {this.xnamePlaced.after.map(eventRow)}
+        <div className="MessageStream-item Mayfly-events" key="mayfly-events">
+          {this.mayflyPlaced.after.map(eventRow)}
         </div>
       );
 
@@ -67,11 +67,11 @@ export default function applyStream() {
     if (gone.has(id)) return null;
 
     const vnode = original(message);
-    const notes = this.xnamePlaced?.before.get(id);
+    const notes = this.mayflyPlaced?.before.get(id);
 
     if (leaving.has(id)) {
-      vnode.attrs.className = classList(vnode.attrs.className, 'Xname-leaving');
-      vnode.attrs.style = `--xname-height: ${heights.get(id) || 0}px`;
+      vnode.attrs.className = classList(vnode.attrs.className, 'Mayfly-leaving');
+      vnode.attrs.style = `--mayfly-height: ${heights.get(id) || 0}px`;
     }
 
     if (notes && Array.isArray(vnode.children)) vnode.children.unshift(...notes.map(eventRow));
@@ -80,6 +80,6 @@ export default function applyStream() {
   });
 
   extendLazy(MESSAGE, 'headerItems', function (this: { attrs: { message: Model } }, items: ItemList<Mithril.Children>) {
-    items.add('xname', <Chip message={this.attrs.message} />, -10);
+    items.add('mayfly', <Chip message={this.attrs.message} />, -10);
   });
 }

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname\Event;
+namespace ErnestDefoe\Mayfly\Event;
 
 /**
  * Messages in "from reading" mode that everyone has now read: they go at the time given.

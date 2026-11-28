@@ -1,5 +1,5 @@
 {
-    "name": "ernestdefoe/xname",
+    "name": "ernestdefoe/mayfly",
     "description": "Disappearing messages for Flarum's Messages: a timer for each conversation, counted from sending or from reading, with a live countdown and a fade-out.",
     "keywords": ["flarum", "flarum-extension", "messages", "private messages", "disappearing messages", "ephemeral", "privacy"],
     "type": "flarum-extension",
@@ -10,10 +10,10 @@
             "email": "ernestdefoe@gmail.com"
         }
     ],
-    "homepage": "https://github.com/ernestdefoe/xname",
+    "homepage": "https://github.com/ernestdefoe/mayfly",
     "support": {
-        "issues": "https://github.com/ernestdefoe/xname/issues",
-        "source": "https://github.com/ernestdefoe/xname"
+        "issues": "https://github.com/ernestdefoe/mayfly/issues",
+        "source": "https://github.com/ernestdefoe/mayfly"
     },
     "funding": [
         {
@@ -33,17 +33,17 @@
     },
     "autoload": {
         "psr-4": {
-            "ErnestDefoe\\Xname\\": "src/"
+            "ErnestDefoe\\Mayfly\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "ErnestDefoe\\Xname\\Tests\\": "tests/"
+            "ErnestDefoe\\Mayfly\\Tests\\": "tests/"
         }
     },
     "extra": {
         "flarum-extension": {
-            "title": "Xname",
+            "title": "Mayfly",
             "category": "feature",
             "icon": {
                 "name": "fas fa-hourglass-half",

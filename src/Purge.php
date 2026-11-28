@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname;
+namespace ErnestDefoe\Mayfly;
 
 use Carbon\Carbon;
-use ErnestDefoe\Xname\Event\MessagesExpired;
-use ErnestDefoe\Xname\Event\MessagesExpiring;
-use ErnestDefoe\Xname\Model\MessageExpiry;
-use ErnestDefoe\Xname\Model\ReadExpiry;
+use ErnestDefoe\Mayfly\Event\MessagesExpired;
+use ErnestDefoe\Mayfly\Event\MessagesExpiring;
+use ErnestDefoe\Mayfly\Model\MessageExpiry;
+use ErnestDefoe\Mayfly\Model\ReadExpiry;
 use Flarum\Messages\DialogMessage;
 use Flarum\Notification\Notification;
 use Illuminate\Contracts\Events\Dispatcher;

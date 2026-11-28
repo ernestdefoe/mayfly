@@ -26,9 +26,9 @@ export default class Chip extends Component<ChipAttrs> {
 
     if (end === null) {
       return (
-        <span className="Xname-chip Xname-chip--waiting">
+        <span className="Mayfly-chip Mayfly-chip--waiting">
           <Icon name="fas fa-hourglass-start" />
-          <span className="Xname-chip-text">{app.translator.trans('ernestdefoe-xname.forum.chip.starts_when_read')}</span>
+          <span className="Mayfly-chip-text">{app.translator.trans('ernestdefoe-mayfly.forum.chip.starts_when_read')}</span>
         </span>
       );
     }
@@ -36,26 +36,26 @@ export default class Chip extends Component<ChipAttrs> {
     const left = remaining(end - Date.now());
 
     if (left.unit !== 'seconds') {
-      const short = app.translator.trans(`ernestdefoe-xname.forum.chip.${left.unit}`, { count: left.count });
+      const short = app.translator.trans(`ernestdefoe-mayfly.forum.chip.${left.unit}`, { count: left.count });
 
       return (
-        <span className="Xname-chip" title={app.translator.trans('ernestdefoe-xname.forum.chip.label', { time: short }, true)}>
+        <span className="Mayfly-chip" title={app.translator.trans('ernestdefoe-mayfly.forum.chip.label', { time: short }, true)}>
           <Icon name="fas fa-hourglass-half" />
-          <span className="Xname-chip-text">{short}</span>
+          <span className="Mayfly-chip-text">{short}</span>
         </span>
       );
     }
 
     return (
       <span
-        className="Xname-chip Xname-chip--final"
+        className="Mayfly-chip Mayfly-chip--final"
         role="timer"
-        aria-label={app.translator.trans('ernestdefoe-xname.forum.chip.label', { time: left.clock }, true)}
+        aria-label={app.translator.trans('ernestdefoe-mayfly.forum.chip.label', { time: left.clock }, true)}
       >
-        <svg className="Xname-ring" viewBox="0 0 20 20" aria-hidden="true">
-          <circle className="Xname-ring-track" cx="10" cy="10" r="8" />
+        <svg className="Mayfly-ring" viewBox="0 0 20 20" aria-hidden="true">
+          <circle className="Mayfly-ring-track" cx="10" cy="10" r="8" />
           <circle
-            className="Xname-ring-fill"
+            className="Mayfly-ring-fill"
             cx="10"
             cy="10"
             r="8"
@@ -63,7 +63,7 @@ export default class Chip extends Component<ChipAttrs> {
             stroke-dashoffset={(RING * (1 - left.count / 60)).toFixed(2)}
           />
         </svg>
-        <span className="Xname-chip-text">{left.clock}</span>
+        <span className="Mayfly-chip-text">{left.clock}</span>
       </span>
     );
   }

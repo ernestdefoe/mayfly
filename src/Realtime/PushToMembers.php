@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname\Realtime;
+namespace ErnestDefoe\Mayfly\Realtime;
 
-use ErnestDefoe\Xname\Event\CountdownsStarted;
-use ErnestDefoe\Xname\Event\MessagesExpired;
-use ErnestDefoe\Xname\Event\TimerChanged;
+use ErnestDefoe\Mayfly\Event\CountdownsStarted;
+use ErnestDefoe\Mayfly\Event\MessagesExpired;
+use ErnestDefoe\Mayfly\Event\TimerChanged;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\Queue;
 
@@ -32,16 +32,16 @@ class PushToMembers
 
     public function expired(MessagesExpired $event): void
     {
-        $this->queue->push(new PushJob('xnameRemoved', array_map(fn (array $ids) => ['ids' => array_map('strval', $ids)], $event->byDialog)));
+        $this->queue->push(new PushJob('mayflyRemoved', array_map(fn (array $ids) => ['ids' => array_map('strval', $ids)], $event->byDialog)));
     }
 
     public function started(CountdownsStarted $event): void
     {
-        $this->queue->push(new PushJob('xnameExpiry', array_map(fn (array $expiries) => ['expiries' => $expiries], $event->expiries)));
+        $this->queue->push(new PushJob('mayflyExpiry', array_map(fn (array $expiries) => ['expiries' => $expiries], $event->expiries)));
     }
 
     public function changed(TimerChanged $event): void
     {
-        $this->queue->push(new PushJob('xnameTimer', [$event->dialog->id => ['eventId' => (string) $event->event->id]]));
+        $this->queue->push(new PushJob('mayflyTimer', [$event->dialog->id => ['eventId' => (string) $event->event->id]]));
     }
 }

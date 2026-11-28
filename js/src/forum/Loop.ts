@@ -35,13 +35,13 @@ export default class Loop {
 
     if (this.channel) {
       this.handlers = {
-        xnameRemoved: (data: { dialogId: string; ids: string[] }) => {
+        mayflyRemoved: (data: { dialogId: string; ids: string[] }) => {
           if (this.ours(data)) data.ids.forEach((id) => leave(id));
         },
-        xnameExpiry: (data: { dialogId: string; expiries: Record<string, string> }) => {
+        mayflyExpiry: (data: { dialogId: string; expiries: Record<string, string> }) => {
           if (this.ours(data)) this.started(data.expiries);
         },
-        xnameTimer: (data: { dialogId: string }) => {
+        mayflyTimer: (data: { dialogId: string }) => {
           if (this.ours(data)) this.reloadDialog();
         },
       };
@@ -50,7 +50,7 @@ export default class Loop {
     }
 
     // The conversation may have come from the list, which doesn't carry the timer notes.
-    if (this.stream.attrs.dialog.attribute('xnameEvents') === undefined) this.reloadDialog();
+    if (this.stream.attrs.dialog.attribute('mayflyEvents') === undefined) this.reloadDialog();
 
     this.tick();
   }
@@ -72,7 +72,7 @@ export default class Loop {
   }
 
   protected key(messages: Model[]): string {
-    return messages.map((message) => `${message.id()}:${message.attribute('xnameEndsAt') ?? ''}`).join(',');
+    return messages.map((message) => `${message.id()}:${message.attribute('mayflyEndsAt') ?? ''}`).join(',');
   }
 
   protected ours(data: { dialogId: string }): boolean {
@@ -117,12 +117,12 @@ export default class Loop {
     const me = app.session.user;
 
     messages.forEach((message) => {
-      const seconds = message.attribute<number>('xnameSeconds');
+      const seconds = message.attribute<number>('mayflySeconds');
       const own = (message as Model & { user(): unknown }).user() === me;
 
-      if (own || message.attribute('xnameMode') !== READ || message.attribute('xnameEndsAt') || Number(message.id()) > readUpTo) return;
+      if (own || message.attribute('mayflyMode') !== READ || message.attribute('mayflyEndsAt') || Number(message.id()) > readUpTo) return;
 
-      message.pushAttributes({ xnameEndsAt: new Date(now + seconds * 1000).toISOString() });
+      message.pushAttributes({ mayflyEndsAt: new Date(now + seconds * 1000).toISOString() });
     });
   }
 
@@ -133,7 +133,7 @@ export default class Loop {
     this.timed().forEach((message) => {
       const at = expiries[message.id()!];
 
-      if (at && (message as Model & { user(): unknown }).user() === me) message.pushAttributes({ xnameEndsAt: at });
+      if (at && (message as Model & { user(): unknown }).user() === me) message.pushAttributes({ mayflyEndsAt: at });
     });
 
     m.redraw();
@@ -152,7 +152,7 @@ export default class Loop {
     const ids = messages.slice(-100).map((message) => message.id()!);
 
     app.store
-      .find<Expiry[]>('xname-expiries', { filter: { messages: ids.join(',') } }, undefined, {
+      .find<Expiry[]>('mayfly-expiries', { filter: { messages: ids.join(',') } }, undefined, {
         errorHandler: () => {
           // A background check shows no alert: it is simply tried again on the next one.
         },
@@ -165,7 +165,7 @@ export default class Loop {
           const message = messages.find((candidate) => candidate.id() === id)!;
 
           if (!row) leave(id);
-          else if (row.endsAt() && row.endsAt() !== message.attribute('xnameEndsAt')) message.pushAttributes({ xnameEndsAt: row.endsAt() });
+          else if (row.endsAt() && row.endsAt() !== message.attribute('mayflyEndsAt')) message.pushAttributes({ mayflyEndsAt: row.endsAt() });
         });
       })
       .catch(() => {

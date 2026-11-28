@@ -24,12 +24,12 @@ export default function applyDialog() {
   extendLazy(SECTION, 'controlItems', function (this: WithDialog, items: ItemList<Mithril.Children>) {
     const dialog = this.attrs.dialog;
 
-    if (!dialog.attribute<boolean>('xnameCanSet')) return;
+    if (!dialog.attribute<boolean>('mayflyCanSet')) return;
 
     items.add(
-      'xname',
+      'mayfly',
       <Button icon="fas fa-hourglass-half" onclick={() => app.modal.show(TimerModal, { dialog })}>
-        {app.translator.trans('ernestdefoe-xname.forum.controls.timer_button')}
+        {app.translator.trans('ernestdefoe-mayfly.forum.controls.timer_button')}
       </Button>
     );
   });
@@ -38,20 +38,20 @@ export default function applyDialog() {
   overrideLazy(LIST_ITEM, 'preview', function (this: WithDialog, original: () => Mithril.Children) {
     const dialog = this.attrs.dialog;
     const last = dialog.messageRelationshipId('lastMessage');
-    const timed = !!dialog.attribute<number | null>('xnameSeconds');
+    const timed = !!dialog.attribute<number | null>('mayflySeconds');
     const icon = timed ? (
       <Icon
         name="fas fa-hourglass-half"
-        className="Xname-listIcon"
-        aria-label={app.translator.trans('ernestdefoe-xname.forum.dialog_list.timed_label', {}, true)}
+        className="Mayfly-listIcon"
+        aria-label={app.translator.trans('ernestdefoe-mayfly.forum.dialog_list.timed_label', {}, true)}
       />
     ) : null;
 
     if (!last || gone.has(last)) {
       return (
-        <span className="Xname-preview--empty">
+        <span className="Mayfly-preview--empty">
           {icon}
-          {app.translator.trans(`ernestdefoe-xname.forum.dialog_list.${last ? 'disappeared' : 'no_messages'}`)}
+          {app.translator.trans(`ernestdefoe-mayfly.forum.dialog_list.${last ? 'disappeared' : 'no_messages'}`)}
         </span>
       );
     }

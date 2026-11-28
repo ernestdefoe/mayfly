@@ -1,4 +1,4 @@
 import Extend from 'flarum/common/extenders';
 import Expiry from './models/Expiry';
 
-export default [new Extend.Store().add('xname-expiries', Expiry)];
+export default [new Extend.Store().add('mayfly-expiries', Expiry)];

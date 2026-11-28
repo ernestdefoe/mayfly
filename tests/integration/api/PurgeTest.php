@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname\Tests\integration\api;
+namespace ErnestDefoe\Mayfly\Tests\integration\api;
 
-use ErnestDefoe\Xname\Copies\DeleteAiHelperTriage;
-use ErnestDefoe\Xname\Copies\DeleteRosettaTranslations;
-use ErnestDefoe\Xname\Event\MessagesExpiring;
-use ErnestDefoe\Xname\Tests\integration\XnameTestCase;
+use ErnestDefoe\Mayfly\Copies\DeleteAiHelperTriage;
+use ErnestDefoe\Mayfly\Copies\DeleteRosettaTranslations;
+use ErnestDefoe\Mayfly\Event\MessagesExpiring;
+use ErnestDefoe\Mayfly\Tests\integration\MayflyTestCase;
 use Illuminate\Database\Schema\Blueprint;
 use PHPUnit\Framework\Attributes\Test;
 
-class PurgeTest extends XnameTestCase
+class PurgeTest extends MayflyTestCase
 {
     #[Test]
     public function the_conversation_points_at_what_is_left_and_stays_when_nothing_is(): void
@@ -108,7 +108,7 @@ class PurgeTest extends XnameTestCase
         }
 
         $this->travel(301);
-        $purge = $this->app()->getContainer()->make(\ErnestDefoe\Xname\Purge::class);
+        $purge = $this->app()->getContainer()->make(\ErnestDefoe\Mayfly\Purge::class);
 
         $this->assertSame(3, $purge->run());
         $this->assertSame(0, $purge->run());

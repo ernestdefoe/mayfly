@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname\Listener;
+namespace ErnestDefoe\Mayfly\Listener;
 
-use ErnestDefoe\Xname\Job\SettlePendingJob;
+use ErnestDefoe\Mayfly\Job\SettlePendingJob;
 use Flarum\User\Event\Deleted;
 use Illuminate\Contracts\Queue\Queue;
 

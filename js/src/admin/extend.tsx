@@ -1,7 +1,7 @@
 import app from 'flarum/admin/app';
 import Extend from 'flarum/common/extenders';
 
-const EXT = 'ernestdefoe-xname';
+const EXT = 'ernestdefoe-mayfly';
 const t = (key: string) => app.translator.trans(`${EXT}.admin.${key}`, {}, true);
 const setting = (key: string) => `${EXT}.${key}`;
 
@@ -52,7 +52,7 @@ export default [
     .setting(() => ({ setting: setting('forced_mode'), type: 'select', label: t('settings.forced_mode_label'), options: modes() }), 59)
     .customSetting(
       () => (
-        <div className="Form-group Xname-limits">
+        <div className="Form-group Mayfly-limits">
           <label>{t('settings.limits_heading')}</label>
           <p className="helpText">{t('settings.limits_text')}</p>
         </div>
@@ -60,7 +60,7 @@ export default [
       50
     )
     .permission(
-      () => ({ permission: 'ernestdefoe-xname.setTimer', icon: 'fas fa-hourglass-half', label: t('permissions.set_timer_label') }),
+      () => ({ permission: 'ernestdefoe-mayfly.setTimer', icon: 'fas fa-hourglass-half', label: t('permissions.set_timer_label') }),
       'reply',
       50
     ),

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname;
+namespace ErnestDefoe\Mayfly;
 
 use Flarum\Messages\Dialog;
 use Flarum\Messages\DialogMessage;

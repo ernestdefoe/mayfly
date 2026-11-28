@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname\Tests\integration\api;
+namespace ErnestDefoe\Mayfly\Tests\integration\api;
 
-use ErnestDefoe\Xname\Tests\integration\XnameTestCase;
+use ErnestDefoe\Mayfly\Tests\integration\MayflyTestCase;
 use PHPUnit\Framework\Attributes\Test;
 
-class ReadModeTest extends XnameTestCase
+class ReadModeTest extends MayflyTestCase
 {
     #[Test]
     public function the_countdown_starts_when_the_recipient_reads_it(): void
@@ -23,7 +23,7 @@ class ReadModeTest extends XnameTestCase
         $this->assertSame([$id], $this->visible(2, 1));
 
         [, $body] = $this->call('GET', "/api/dialog-messages/$id", 3);
-        $this->assertNull($body['data']['attributes']['xnameEndsAt'], 'starts when read');
+        $this->assertNull($body['data']['attributes']['mayflyEndsAt'], 'starts when read');
 
         $this->read(3, 1, $id);
 
@@ -78,7 +78,7 @@ class ReadModeTest extends XnameTestCase
     #[Test]
     public function the_safety_cap_deletes_it_when_nobody_reads_it(): void
     {
-        $this->setting('ernestdefoe-xname.max_seconds', 86400);
+        $this->setting('ernestdefoe-mayfly.max_seconds', 86400);
         $this->setTimer(2, 1, 300, 'read');
         $id = $this->sendMessage(2, 1);
 
@@ -111,7 +111,7 @@ class ReadModeTest extends XnameTestCase
     public function with_from_reading_turned_off_timers_count_from_sending(): void
     {
         // Set while "from reading" was allowed; the admin has since turned it off.
-        $this->setting('ernestdefoe-xname.read_mode', false);
+        $this->setting('ernestdefoe-mayfly.read_mode', false);
         $this->prepareDatabase(['ephemeral_dialogs' => [['dialog_id' => 1, 'seconds' => 300, 'mode' => 'read', 'set_at' => '2026-11-28 11:00:00']]]);
 
         $id = $this->sendMessage(2, 1);

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname\Event;
+namespace ErnestDefoe\Mayfly\Event;
 
-use ErnestDefoe\Xname\Model\TimerEvent;
+use ErnestDefoe\Mayfly\Model\TimerEvent;
 use Flarum\Messages\Dialog;
 
 class TimerChanged

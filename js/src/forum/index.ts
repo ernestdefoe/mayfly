@@ -4,7 +4,7 @@ import applyDialog from './dialog';
 
 export { default as extend } from './extend';
 
-app.initializers.add('ernestdefoe-xname', () => {
+app.initializers.add('ernestdefoe-mayfly', () => {
   applyStream();
   applyDialog();
 });

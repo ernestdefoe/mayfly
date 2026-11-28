@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname\Api;
+namespace ErnestDefoe\Mayfly\Api;
 
 use Carbon\Carbon;
-use ErnestDefoe\Xname\Event\TimerChanged;
-use ErnestDefoe\Xname\Model\DialogTimer;
-use ErnestDefoe\Xname\Model\TimerEvent;
-use ErnestDefoe\Xname\Timer;
+use ErnestDefoe\Mayfly\Event\TimerChanged;
+use ErnestDefoe\Mayfly\Model\DialogTimer;
+use ErnestDefoe\Mayfly\Model\TimerEvent;
+use ErnestDefoe\Mayfly\Timer;
 use Flarum\Foundation\ValidationException;
 use Flarum\Locale\TranslatorInterface;
 use Flarum\Messages\Dialog;
@@ -32,13 +32,13 @@ class SetTimer
     {
         return $this->timer->enabled()
             && $this->timer->forced() === null
-            && $actor->hasPermission('ernestdefoe-xname.setTimer');
+            && $actor->hasPermission('ernestdefoe-mayfly.setTimer');
     }
 
     public function __invoke(Dialog $dialog, mixed $value, User $actor): void
     {
         if (! $this->allowed($actor)) {
-            throw new ValidationException(['xnameTimer' => $this->translator->trans('ernestdefoe-xname.api.not_allowed_message')]);
+            throw new ValidationException(['mayflyTimer' => $this->translator->trans('ernestdefoe-mayfly.api.not_allowed_message')]);
         }
 
         $seconds = is_array($value) ? (int) ($value['seconds'] ?? -1) : -1;
@@ -47,7 +47,7 @@ class SetTimer
         if (($seconds !== 0 && ! in_array($seconds, $this->timer->options(), true))
             || ! in_array($mode, [Timer::SENT, Timer::READ], true)
             || ($mode === Timer::READ && ! $this->timer->readModeAllowed())) {
-            throw new ValidationException(['xnameTimer' => $this->translator->trans('ernestdefoe-xname.api.invalid_timer_message')]);
+            throw new ValidationException(['mayflyTimer' => $this->translator->trans('ernestdefoe-mayfly.api.invalid_timer_message')]);
         }
 
         if ($seconds === 0) {
@@ -87,7 +87,7 @@ class SetTimer
         ]);
 
         // The response carries the conversation as it is now.
-        $dialog->unsetRelation('xnameTimer');
+        $dialog->unsetRelation('mayflyTimer');
 
         $this->events->dispatch(new TimerChanged($dialog, $event));
     }

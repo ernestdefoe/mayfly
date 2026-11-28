@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname\Realtime;
+namespace ErnestDefoe\Mayfly\Realtime;
 
 use Flarum\Messages\UserDialogState;
 use Flarum\Queue\AbstractJob;

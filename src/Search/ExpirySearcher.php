@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname\Search;
+namespace ErnestDefoe\Mayfly\Search;
 
-use ErnestDefoe\Xname\Model\MessageExpiry;
+use ErnestDefoe\Mayfly\Model\MessageExpiry;
 use Flarum\Messages\DialogMessage;
 use Flarum\Search\Database\AbstractSearcher;
 use Flarum\User\User;

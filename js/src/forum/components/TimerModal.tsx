@@ -18,47 +18,47 @@ export default class TimerModal extends FormModal<TimerModalAttrs> {
   oninit(vnode: Mithril.Vnode<TimerModalAttrs, this>) {
     super.oninit(vnode);
 
-    this.seconds = Stream(this.attrs.dialog.attribute<number | null>('xnameSeconds') || 0);
-    this.mode = Stream(this.attrs.dialog.attribute<string | null>('xnameMode') || SENT);
+    this.seconds = Stream(this.attrs.dialog.attribute<number | null>('mayflySeconds') || 0);
+    this.mode = Stream(this.attrs.dialog.attribute<string | null>('mayflyMode') || SENT);
   }
 
   className() {
-    return 'Modal--small Xname-modal';
+    return 'Modal--small Mayfly-modal';
   }
 
   title() {
-    return app.translator.trans('ernestdefoe-xname.forum.timer_modal.title');
+    return app.translator.trans('ernestdefoe-mayfly.forum.timer_modal.title');
   }
 
   content() {
-    const options = [0, ...(app.forum.attribute<number[]>('xnameOptions') || [])];
-    const readMode = app.forum.attribute<boolean>('xnameReadMode');
+    const options = [0, ...(app.forum.attribute<number[]>('mayflyOptions') || [])];
+    const readMode = app.forum.attribute<boolean>('mayflyReadMode');
     const longest = options[options.length - 1];
 
     return (
       <div className="Modal-body">
-        <p className="helpText Xname-intro">{app.translator.trans('ernestdefoe-xname.forum.timer_modal.intro')}</p>
+        <p className="helpText Mayfly-intro">{app.translator.trans('ernestdefoe-mayfly.forum.timer_modal.intro')}</p>
 
-        <fieldset className="Form-group Xname-choices">
-          <legend>{app.translator.trans('ernestdefoe-xname.forum.timer_modal.duration_label')}</legend>
+        <fieldset className="Form-group Mayfly-choices">
+          <legend>{app.translator.trans('ernestdefoe-mayfly.forum.timer_modal.duration_label')}</legend>
           {options.map((seconds) => (
-            <label className="Xname-choice" key={seconds}>
-              <input type="radio" name="xname-seconds" value={seconds} checked={this.seconds() === seconds} onchange={() => this.seconds(seconds)} />
-              <span>{seconds ? durationLabel(seconds) : app.translator.trans('ernestdefoe-xname.lib.off')}</span>
+            <label className="Mayfly-choice" key={seconds}>
+              <input type="radio" name="mayfly-seconds" value={seconds} checked={this.seconds() === seconds} onchange={() => this.seconds(seconds)} />
+              <span>{seconds ? durationLabel(seconds) : app.translator.trans('ernestdefoe-mayfly.lib.off')}</span>
             </label>
           ))}
         </fieldset>
 
         {readMode && this.seconds() ? (
-          <fieldset className="Form-group Xname-choices">
-            <legend>{app.translator.trans('ernestdefoe-xname.forum.timer_modal.mode_label')}</legend>
+          <fieldset className="Form-group Mayfly-choices">
+            <legend>{app.translator.trans('ernestdefoe-mayfly.forum.timer_modal.mode_label')}</legend>
             {[SENT, READ].map((mode) => (
-              <label className="Xname-choice Xname-choice--mode" key={mode}>
-                <input type="radio" name="xname-mode" value={mode} checked={this.mode() === mode} onchange={() => this.mode(mode)} />
+              <label className="Mayfly-choice Mayfly-choice--mode" key={mode}>
+                <input type="radio" name="mayfly-mode" value={mode} checked={this.mode() === mode} onchange={() => this.mode(mode)} />
                 <span>
-                  <strong>{app.translator.trans(`ernestdefoe-xname.forum.timer_modal.mode_${mode}`)}</strong>
+                  <strong>{app.translator.trans(`ernestdefoe-mayfly.forum.timer_modal.mode_${mode}`)}</strong>
                   <span className="helpText">
-                    {app.translator.trans(`ernestdefoe-xname.forum.timer_modal.mode_${mode}_help`, { duration: durationLabel(longest) })}
+                    {app.translator.trans(`ernestdefoe-mayfly.forum.timer_modal.mode_${mode}_help`, { duration: durationLabel(longest) })}
                   </span>
                 </span>
               </label>
@@ -66,11 +66,11 @@ export default class TimerModal extends FormModal<TimerModalAttrs> {
           </fieldset>
         ) : null}
 
-        <p className="helpText Xname-honesty">{app.translator.trans('ernestdefoe-xname.forum.timer_modal.honesty')}</p>
+        <p className="helpText Mayfly-honesty">{app.translator.trans('ernestdefoe-mayfly.forum.timer_modal.honesty')}</p>
 
         <div className="Form-group">
           <Button className="Button Button--primary" type="submit" loading={this.loading}>
-            {app.translator.trans('ernestdefoe-xname.forum.timer_modal.save_button')}
+            {app.translator.trans('ernestdefoe-mayfly.forum.timer_modal.save_button')}
           </Button>
         </div>
       </div>
@@ -83,10 +83,10 @@ export default class TimerModal extends FormModal<TimerModalAttrs> {
     this.loading = true;
 
     const seconds = this.seconds();
-    const mode = seconds && app.forum.attribute<boolean>('xnameReadMode') ? this.mode() : SENT;
+    const mode = seconds && app.forum.attribute<boolean>('mayflyReadMode') ? this.mode() : SENT;
 
     this.attrs.dialog
-      .save({ xnameTimer: { seconds, mode } })
+      .save({ mayflyTimer: { seconds, mode } })
       .then(() => this.hide())
       .catch(() => {
         // app.request has already shown the error; the form stays open to try again.

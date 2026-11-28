@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname\Api;
+namespace ErnestDefoe\Mayfly\Api;
 
 use Flarum\Api\Context;
 use Flarum\Api\Endpoint\Index;
@@ -16,7 +16,7 @@ class LoadMessageExpiry
     public function __invoke(Index|Show $endpoint): Index|Show
     {
         return $endpoint
-            ->eagerLoad('xnameExpiry')
-            ->eagerLoadWhere('xnameReads', fn (Builder|Relation $query, Context $context) => $query->where('user_id', $context->getActor()->id));
+            ->eagerLoad('mayflyExpiry')
+            ->eagerLoadWhere('mayflyReads', fn (Builder|Relation $query, Context $context) => $query->where('user_id', $context->getActor()->id));
     }
 }

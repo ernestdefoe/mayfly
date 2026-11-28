@@ -1,6 +1,6 @@
 const config = require('flarum-webpack-config');
 
-const NS = 'ernestdefoe-xname';
+const NS = 'ernestdefoe-mayfly';
 
 /*
  * 🚨 Lazy chunks need ids no other extension can have: webpack's default

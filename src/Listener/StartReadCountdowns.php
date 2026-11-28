@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname\Listener;
+namespace ErnestDefoe\Mayfly\Listener;
 
-use ErnestDefoe\Xname\Countdown;
+use ErnestDefoe\Mayfly\Countdown;
 use Flarum\Messages\Dialog\Event\UserRead;
 
 class StartReadCountdowns

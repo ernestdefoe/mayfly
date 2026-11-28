@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname\Tests\integration\api;
+namespace ErnestDefoe\Mayfly\Tests\integration\api;
 
-use ErnestDefoe\Xname\Tests\integration\XnameTestCase;
+use ErnestDefoe\Mayfly\Tests\integration\MayflyTestCase;
 use PHPUnit\Framework\Attributes\Test;
 
-class SentModeTest extends XnameTestCase
+class SentModeTest extends MayflyTestCase
 {
     #[Test]
     public function a_message_disappears_a_set_time_after_it_was_sent(): void
@@ -74,10 +74,10 @@ class SentModeTest extends XnameTestCase
         [, $body] = $this->call('GET', "/api/dialog-messages/$id", 3);
         $attributes = $body['data']['attributes'];
 
-        $this->assertSame(3600, $attributes['xnameSeconds']);
-        $this->assertSame('sent', $attributes['xnameMode']);
-        $this->assertStringStartsWith('2026-11-28T13:00:00', $attributes['xnameEndsAt']);
-        $this->assertStringStartsWith('2026-11-28T13:00:00', $attributes['xnameMaxAt']);
+        $this->assertSame(3600, $attributes['mayflySeconds']);
+        $this->assertSame('sent', $attributes['mayflyMode']);
+        $this->assertStringStartsWith('2026-11-28T13:00:00', $attributes['mayflyEndsAt']);
+        $this->assertStringStartsWith('2026-11-28T13:00:00', $attributes['mayflyMaxAt']);
     }
 
     #[Test]
@@ -87,8 +87,8 @@ class SentModeTest extends XnameTestCase
 
         [, $body] = $this->call('GET', "/api/dialog-messages/$id", 3);
 
-        $this->assertNull($body['data']['attributes']['xnameSeconds']);
-        $this->assertNull($body['data']['attributes']['xnameEndsAt']);
+        $this->assertNull($body['data']['attributes']['mayflySeconds']);
+        $this->assertNull($body['data']['attributes']['mayflyEndsAt']);
     }
 
     #[Test]

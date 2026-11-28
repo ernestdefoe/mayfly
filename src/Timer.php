@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname;
+namespace ErnestDefoe\Mayfly;
 
-use ErnestDefoe\Xname\Model\DialogTimer;
+use ErnestDefoe\Mayfly\Model\DialogTimer;
 use Flarum\Settings\SettingsRepositoryInterface;
 
 /**
@@ -27,13 +27,13 @@ class Timer
 
     public function enabled(): bool
     {
-        return (bool) $this->settings->get('ernestdefoe-xname.enabled');
+        return (bool) $this->settings->get('ernestdefoe-mayfly.enabled');
     }
 
     /** The longest timer members may choose, which is also the safety cap for unread messages. */
     public function maximum(): int
     {
-        $max = (int) $this->settings->get('ernestdefoe-xname.max_seconds');
+        $max = (int) $this->settings->get('ernestdefoe-mayfly.max_seconds');
 
         return in_array($max, self::OPTIONS, true) ? $max : self::OPTIONS[count(self::OPTIONS) - 1];
     }
@@ -48,19 +48,19 @@ class Timer
 
     public function readModeAllowed(): bool
     {
-        return (bool) $this->settings->get('ernestdefoe-xname.read_mode');
+        return (bool) $this->settings->get('ernestdefoe-mayfly.read_mode');
     }
 
     /** @return array{0: int, 1: string}|null */
     public function forced(): ?array
     {
-        return $this->pick((int) $this->settings->get('ernestdefoe-xname.forced_seconds'), (string) $this->settings->get('ernestdefoe-xname.forced_mode'));
+        return $this->pick((int) $this->settings->get('ernestdefoe-mayfly.forced_seconds'), (string) $this->settings->get('ernestdefoe-mayfly.forced_mode'));
     }
 
     /** @return array{0: int, 1: string}|null */
     public function defaultTimer(): ?array
     {
-        return $this->pick((int) $this->settings->get('ernestdefoe-xname.default_seconds'), (string) $this->settings->get('ernestdefoe-xname.default_mode'));
+        return $this->pick((int) $this->settings->get('ernestdefoe-mayfly.default_seconds'), (string) $this->settings->get('ernestdefoe-mayfly.default_mode'));
     }
 
     /**

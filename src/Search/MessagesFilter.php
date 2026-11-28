@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname\Search;
+namespace ErnestDefoe\Mayfly\Search;
 
-use ErnestDefoe\Xname\Api\ExpiryResource;
+use ErnestDefoe\Mayfly\Api\ExpiryResource;
 use Flarum\Search\Database\DatabaseSearchState;
 use Flarum\Search\Filter\FilterInterface;
 use Flarum\Search\SearchState;

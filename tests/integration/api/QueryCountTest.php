@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace ErnestDefoe\Xname\Tests\integration\api;
+namespace ErnestDefoe\Mayfly\Tests\integration\api;
 
-use ErnestDefoe\Xname\Tests\integration\XnameTestCase;
+use ErnestDefoe\Mayfly\Tests\integration\MayflyTestCase;
 use PHPUnit\Framework\Attributes\Test;
 
 /**
  * flarum/testing fails any request that repeats a query shape more than five times; with twenty
  * disappearing messages, an N+1 in the timer fields would show here.
  */
-class QueryCountTest extends XnameTestCase
+class QueryCountTest extends MayflyTestCase
 {
     #[Test]
     public function twenty_timed_messages_list_without_a_query_each(): void
@@ -32,7 +32,7 @@ class QueryCountTest extends XnameTestCase
         [$status] = $this->call('GET', '/api/dialogs', 3);
         $this->assertSame(200, $status);
 
-        [$status, $body] = $this->call('GET', '/api/xname-expiries', 2, null, ['filter' => ['messages' => implode(',', range($last - 19, $last))]]);
+        [$status, $body] = $this->call('GET', '/api/mayfly-expiries', 2, null, ['filter' => ['messages' => implode(',', range($last - 19, $last))]]);
         $this->assertSame(200, $status);
         $this->assertCount(20, $body['data']);
     }

@@ -1,6 +1,6 @@
 {
   "private": true,
-  "name": "@ernestdefoe/xname",
+  "name": "@ernestdefoe/mayfly",
   "version": "0.1.0",
   "scripts": {
     "dev": "webpack --mode development --watch",

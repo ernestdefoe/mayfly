@@ -14,24 +14,24 @@ export interface BannerAttrs extends ComponentAttrs {
 export default class Banner extends Component<BannerAttrs> {
   view() {
     const dialog = this.attrs.dialog;
-    const seconds = dialog.attribute<number | null>('xnameSeconds');
+    const seconds = dialog.attribute<number | null>('mayflySeconds');
 
     if (!seconds) return null;
 
-    const mode = dialog.attribute<string>('xnameMode') === READ ? 'read' : 'sent';
+    const mode = dialog.attribute<string>('mayflyMode') === READ ? 'read' : 'sent';
 
     return (
-      <div className="Xname-banner" role="status">
-        <Icon name="fas fa-hourglass-half" className="Xname-banner-icon" />
-        <div className="Xname-banner-text">
-          <span>{app.translator.trans(`ernestdefoe-xname.forum.banner.${mode}`, { duration: durationLabel(seconds) })}</span>
-          {dialog.attribute<boolean>('xnameForced') ? (
-            <span className="Xname-banner-note">{app.translator.trans('ernestdefoe-xname.forum.banner.forced')}</span>
+      <div className="Mayfly-banner" role="status">
+        <Icon name="fas fa-hourglass-half" className="Mayfly-banner-icon" />
+        <div className="Mayfly-banner-text">
+          <span>{app.translator.trans(`ernestdefoe-mayfly.forum.banner.${mode}`, { duration: durationLabel(seconds) })}</span>
+          {dialog.attribute<boolean>('mayflyForced') ? (
+            <span className="Mayfly-banner-note">{app.translator.trans('ernestdefoe-mayfly.forum.banner.forced')}</span>
           ) : null}
         </div>
-        {dialog.attribute<boolean>('xnameCanSet') ? (
-          <Button className="Button Button--link Xname-banner-change" onclick={() => app.modal.show(TimerModal, { dialog })}>
-            {app.translator.trans('ernestdefoe-xname.forum.banner.change_button')}
+        {dialog.attribute<boolean>('mayflyCanSet') ? (
+          <Button className="Button Button--link Mayfly-banner-change" onclick={() => app.modal.show(TimerModal, { dialog })}>
+            {app.translator.trans('ernestdefoe-mayfly.forum.banner.change_button')}
           </Button>
         ) : null}
       </div>
