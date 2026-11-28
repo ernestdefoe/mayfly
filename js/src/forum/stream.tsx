@@ -84,7 +84,9 @@ function withFadeAndNotes(this: Stream, original: (message: Model) => Mithril.Vn
     vnode.attrs.style = `--mayfly-height: ${heights.get(id) || 0}px`;
   }
 
-  if (notes && Array.isArray(vnode.children)) vnode.children.unshift(...notes.map(eventRow));
+  // Core's item holds unkeyed children ([time gap, message]): the notes go in as one unkeyed slot, always
+  // there (null without notes), so the message keeps its place and is never remounted.
+  if (Array.isArray(vnode.children)) vnode.children.unshift(notes ? <div className="Mayfly-events">{notes.map(eventRow)}</div> : null);
 
   return vnode;
 }
