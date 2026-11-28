@@ -28,6 +28,8 @@ conversation on every screen that has it open.
 
 ![The timer](screenshots/modal.png)
 
+![On a phone, in dark mode](screenshots/phone-dark.png) ![The conversation list on a phone](screenshots/phone-list.png)
+
 ## What disappearing can't do
 
 Disappearing isn't the same as secret. A web page can't block or detect screenshots, and anyone in a conversation can
