@@ -1,0 +1,146 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ErnestDefoe\Xname\Tests\integration\api;
+
+use ErnestDefoe\Xname\Tests\integration\XnameTestCase;
+use PHPUnit\Framework\Attributes\Test;
+
+class TimerTest extends XnameTestCase
+{
+    #[Test]
+    public function either_member_sets_the_timer_and_it_is_announced(): void
+    {
+        [$status, $body] = $this->setTimer(3, 1, 86400, 'read');
+
+        $this->assertSame(200, $status, json_encode($body) ?: '');
+        $this->assertSame(86400, $body['data']['attributes']['xnameSeconds']);
+        $this->assertSame('read', $body['data']['attributes']['xnameMode']);
+
+        [, $body] = $this->call('GET', '/api/dialogs/1', 2);
+        $events = $body['data']['attributes']['xnameEvents'];
+
+        $this->assertCount(1, $events);
+        $this->assertSame('bob', $events[0]['name']);
+        $this->assertSame(86400, $events[0]['seconds']);
+        $this->assertSame('read', $events[0]['mode']);
+
+        // The announcement is not a message: nothing to notify or email about.
+        $this->assertSame(0, $this->database()->table('dialog_messages')->where('dialog_id', 1)->count());
+        $this->assertSame(0, $this->database()->table('notifications')->count());
+    }
+
+    #[Test]
+    public function turning_it_off_is_announced_and_setting_the_same_timer_again_is_not(): void
+    {
+        $this->setTimer(2, 1, 300);
+        $this->setTimer(2, 1, 300);
+        $this->setTimer(2, 1, 0);
+
+        $this->assertSame([300, 0], $this->database()->table('ephemeral_events')->orderBy('id')->pluck('seconds')->map(fn ($s) => (int) $s)->all());
+        $this->assertFalse($this->database()->table('ephemeral_dialogs')->where('dialog_id', 1)->exists());
+
+        $id = $this->sendMessage(2, 1);
+        $this->assertFalse($this->database()->table('ephemeral_message_expiry')->where('message_id', $id)->exists());
+    }
+
+    #[Test]
+    public function only_the_timers_on_offer_are_accepted(): void
+    {
+        $this->setting('ernestdefoe-xname.max_seconds', 86400);
+
+        $this->assertSame(422, $this->setTimer(2, 1, 999)[0]);
+        $this->assertSame(422, $this->setTimer(2, 1, 604800)[0], 'longer than the maximum');
+        $this->assertSame(422, $this->setTimer(2, 1, 300, 'whenever')[0]);
+        $this->assertSame(200, $this->setTimer(2, 1, 86400)[0]);
+    }
+
+    #[Test]
+    public function from_reading_is_refused_when_the_admin_turned_it_off(): void
+    {
+        $this->setting('ernestdefoe-xname.read_mode', false);
+
+        $this->assertSame(422, $this->setTimer(2, 1, 300, 'read')[0]);
+    }
+
+    #[Test]
+    public function members_without_the_permission_cannot_set_one(): void
+    {
+        $this->database()->table('group_permission')->where('permission', 'ernestdefoe-xname.setTimer')->delete();
+
+        [$status] = $this->setTimer(2, 1, 300);
+        $this->assertSame(422, $status);
+
+        [, $body] = $this->call('GET', '/api/dialogs/1', 2);
+        $this->assertFalse($body['data']['attributes']['xnameCanSet']);
+    }
+
+    #[Test]
+    public function an_outsider_cannot_set_the_timer_of_someone_elses_conversation(): void
+    {
+        [$status] = $this->setTimer(4, 1, 300);
+
+        $this->assertContains($status, [403, 404]);
+        $this->assertFalse($this->database()->table('ephemeral_dialogs')->where('dialog_id', 1)->exists());
+    }
+
+    #[Test]
+    public function a_forced_timer_applies_everywhere_and_cannot_be_changed(): void
+    {
+        $this->setting('ernestdefoe-xname.forced_seconds', 3600);
+
+        $id = $this->sendMessage(2, 1);
+        $this->assertSame(3600, (int) $this->database()->table('ephemeral_message_expiry')->where('message_id', $id)->value('seconds'));
+
+        [, $body] = $this->call('GET', '/api/dialogs/1', 2);
+        $this->assertTrue($body['data']['attributes']['xnameForced']);
+        $this->assertFalse($body['data']['attributes']['xnameCanSet']);
+        $this->assertSame(3600, $body['data']['attributes']['xnameSeconds']);
+
+        $this->assertSame(422, $this->setTimer(2, 1, 0)[0]);
+    }
+
+    #[Test]
+    public function new_conversations_start_with_the_default_timer(): void
+    {
+        $this->setting('ernestdefoe-xname.default_seconds', 3600);
+
+        [$status, $body] = $this->call('POST', '/api/dialog-messages', 3, ['data' => [
+            'type' => 'dialog-messages',
+            'attributes' => ['content' => 'Hi Dan', 'users' => [['id' => 5]]],
+        ]]);
+
+        $this->assertSame(201, $status, json_encode($body) ?: '');
+
+        $dialog = (int) $body['data']['relationships']['dialog']['data']['id'];
+        $this->assertSame(3600, (int) $this->database()->table('ephemeral_dialogs')->where('dialog_id', $dialog)->value('seconds'));
+        $this->assertTrue($this->database()->table('ephemeral_message_expiry')->where('message_id', (int) $body['data']['id'])->exists());
+
+        // Conversations that already existed keep having none.
+        $this->assertFalse($this->database()->table('ephemeral_dialogs')->where('dialog_id', 1)->exists());
+    }
+
+    #[Test]
+    public function with_the_feature_off_new_messages_never_disappear_but_timed_ones_still_do(): void
+    {
+        $this->prepareDatabase(['ephemeral_dialogs' => [['dialog_id' => 1, 'seconds' => 300, 'mode' => 'sent', 'set_at' => '2026-11-28 11:00:00']]]);
+        $this->setting('ernestdefoe-xname.enabled', false);
+
+        $id = $this->sendMessage(2, 1);
+
+        $this->assertFalse($this->database()->table('ephemeral_message_expiry')->where('message_id', $id)->exists());
+        $this->assertSame(422, $this->setTimer(2, 1, 300)[0]);
+    }
+
+    #[Test]
+    public function the_forum_lists_the_choices_up_to_the_maximum(): void
+    {
+        $this->setting('ernestdefoe-xname.max_seconds', 86400);
+
+        [, $body] = $this->call('GET', '/api', 2);
+
+        $this->assertSame([300, 3600, 86400], $body['data']['attributes']['xnameOptions']);
+        $this->assertTrue($body['data']['attributes']['xnameReadMode']);
+    }
+}
