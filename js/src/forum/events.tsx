@@ -11,7 +11,8 @@ export interface TimerEvent {
   name: string | null;
   seconds: number;
   mode: string;
-  at: string;
+  /** The conversation's last message when the timer changed; null before the first. */
+  afterId: string | null;
 }
 
 export function dialogEvents(dialog: Model): TimerEvent[] {
@@ -36,7 +37,7 @@ export function eventRow(event: TimerEvent): Mithril.Children {
 }
 
 /**
- * Where each note goes among the messages on screen: before the first message sent after it, or at the
+ * Where each note goes among the messages on screen: before the first message sent after it (by id), or at the
  * end. A note older than every message shown belongs further back, unless the start of the conversation
  * is on screen; one newer than all of them only goes at the end when the newest messages are shown.
  */
@@ -50,10 +51,8 @@ export function placeEvents(
   const after: TimerEvent[] = [];
 
   events.forEach((event) => {
-    const at = Date.parse(event.at);
-    const index = messages.findIndex(
-      (message) => (message.attribute<string>('createdAt') ? Date.parse(message.attribute<string>('createdAt')) : 0) > at
-    );
+    const afterId = Number(event.afterId ?? 0);
+    const index = messages.findIndex((message) => Number(message.id()) > afterId);
 
     if (index === -1) {
       if (atEnd) after.push(event);

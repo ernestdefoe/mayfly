@@ -82,7 +82,7 @@ class DialogFields
                 'name' => $event->user?->display_name,
                 'seconds' => $event->seconds,
                 'mode' => $event->mode,
-                'at' => $event->created_at->toIso8601String(),
+                'afterId' => $event->after_message_id ? (string) $event->after_message_id : null,
             ])
             ->values()
             ->all();

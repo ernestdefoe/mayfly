@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $user_id
  * @property int $seconds
  * @property string $mode
+ * @property int|null $after_message_id
  * @property Carbon $created_at
  * @property-read User|null $user
  */
@@ -26,12 +27,13 @@ class TimerEvent extends AbstractModel
 
     public $timestamps = false;
 
-    protected $fillable = ['dialog_id', 'user_id', 'seconds', 'mode', 'created_at'];
+    protected $fillable = ['dialog_id', 'user_id', 'seconds', 'mode', 'after_message_id', 'created_at'];
 
     protected $casts = [
         'dialog_id' => 'integer',
         'user_id' => 'integer',
         'seconds' => 'integer',
+        'after_message_id' => 'integer',
         'created_at' => 'datetime',
     ];
 

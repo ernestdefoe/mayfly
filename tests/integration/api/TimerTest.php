@@ -25,10 +25,18 @@ class TimerTest extends MayflyTestCase
         $this->assertSame('bob', $events[0]['name']);
         $this->assertSame(86400, $events[0]['seconds']);
         $this->assertSame('read', $events[0]['mode']);
+        $this->assertNull($events[0]['afterId']);
 
         // The announcement is not a message: nothing to notify or email about.
         $this->assertSame(0, $this->database()->table('dialog_messages')->where('dialog_id', 1)->count());
         $this->assertSame(0, $this->database()->table('notifications')->count());
+
+        // A later change is placed after the last message sent before it.
+        $id = $this->sendMessage(2, 1);
+        $this->travel(11);
+        $this->setTimer(2, 1, 3600);
+        [, $body] = $this->call('GET', '/api/dialogs/1', 2);
+        $this->assertSame((string) $id, $body['data']['attributes']['mayflyEvents'][1]['afterId']);
     }
 
     #[Test]

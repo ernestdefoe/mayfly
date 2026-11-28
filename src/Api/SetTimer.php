@@ -90,6 +90,7 @@ class SetTimer
             'user_id' => $actor->id,
             'seconds' => $seconds,
             'mode' => $mode,
+            'after_message_id' => $dialog->last_message_id,
             'created_at' => $now,
         ]);
 

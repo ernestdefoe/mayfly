@@ -15,6 +15,9 @@ return Migration::createTable('ephemeral_events', function (Blueprint $table) {
     $table->foreign('user_id')->references('id')->on('users')->nullOnDelete();
     $table->unsignedInteger('seconds');
     $table->string('mode', 8);
+    // The conversation's last message when the timer changed: the note goes after it. Not a foreign key,
+    // because that message may itself disappear.
+    $table->unsignedInteger('after_message_id')->nullable();
     $table->dateTime('created_at');
 
     $table->index(['dialog_id', 'created_at']);
