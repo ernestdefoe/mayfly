@@ -26,7 +26,7 @@ class TimerEvent extends AbstractModel
 
     public $timestamps = false;
 
-    protected $guarded = [];
+    protected $fillable = ['dialog_id', 'user_id', 'seconds', 'mode', 'created_at'];
 
     protected $casts = [
         'dialog_id' => 'integer',

@@ -51,8 +51,6 @@ class ExpiryResource extends AbstractDatabaseResource
             Schema\DateTime::make('endsAt')
                 ->nullable()
                 ->get(fn (MessageExpiry $expiry, Context $context) => $expiry->endsFor($context->getActor(), $expiry->reads->firstWhere('user_id', $context->getActor()->id))),
-            Schema\DateTime::make('maxAt')
-                ->property('max_at'),
         ];
     }
 }

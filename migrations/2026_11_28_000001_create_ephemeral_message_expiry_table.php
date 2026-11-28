@@ -20,6 +20,8 @@ return Migration::createTable('ephemeral_message_expiry', function (Blueprint $t
     $table->dateTime('expires_at')->nullable();
     $table->dateTime('max_at');
 
+    // A read looks up the conversation's messages still waiting to be read (expires_at null).
+    $table->index(['dialog_id', 'expires_at']);
     $table->index('expires_at');
     $table->index('max_at');
 });

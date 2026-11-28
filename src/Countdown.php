@@ -38,7 +38,7 @@ class Countdown
             ->whereNull('expires_at')
             ->where('message_id', '<=', $upToMessageId)
             ->where(fn (Builder $query) => $query->whereNull('author_id')->orWhere('author_id', '!=', $userId))
-            ->whereNotExists(fn (QueryBuilder $query) => $query->selectRaw('1')
+            ->whereNotExists(fn (QueryBuilder $query) => $query->select('ephemeral_reads.message_id')
                 ->from('ephemeral_reads')
                 ->whereColumn('ephemeral_reads.message_id', 'ephemeral_message_expiry.message_id')
                 ->where('ephemeral_reads.user_id', $userId))
@@ -70,6 +70,7 @@ class Countdown
             ->whereNotExists(fn (QueryBuilder $query) => $this->recipientStillToRead($query))
             ->select(['message_id', 'dialog_id'])
             ->chunkById(self::CHUNK, function (Collection $rows) use ($now, &$started) {
+                // The last countdown of each message: a grouped MAX, which the builder has no helper for.
                 $last = ReadExpiry::query()
                     ->whereIn('message_id', $rows->pluck('message_id')->all())
                     ->groupBy('message_id')
@@ -100,15 +101,15 @@ class Countdown
     /** A member of the conversation, other than the author, who hasn't started their countdown. */
     protected function recipientStillToRead(QueryBuilder $query): void
     {
-        $query->selectRaw('1')
+        $query->select('dialog_user.user_id')
             ->from('dialog_user')
             ->whereColumn('dialog_user.dialog_id', 'ephemeral_message_expiry.dialog_id')
             // A deleted member's row goes by cascade, which SQLite may not enforce.
-            ->whereExists(fn (QueryBuilder $query) => $query->selectRaw('1')->from('users')->whereColumn('users.id', 'dialog_user.user_id'))
+            ->whereExists(fn (QueryBuilder $query) => $query->select('users.id')->from('users')->whereColumn('users.id', 'dialog_user.user_id'))
             ->where(fn (QueryBuilder $query) => $query
                 ->whereNull('ephemeral_message_expiry.author_id')
                 ->orWhereColumn('dialog_user.user_id', '!=', 'ephemeral_message_expiry.author_id'))
-            ->whereNotExists(fn (QueryBuilder $query) => $query->selectRaw('1')
+            ->whereNotExists(fn (QueryBuilder $query) => $query->select('ephemeral_reads.message_id')
                 ->from('ephemeral_reads')
                 ->whereColumn('ephemeral_reads.message_id', 'ephemeral_message_expiry.message_id')
                 ->whereColumn('ephemeral_reads.user_id', 'dialog_user.user_id'));

@@ -23,6 +23,7 @@ class Pointers
             return;
         }
 
+        // Both ends of each conversation in one grouped query: the builder has no helper for MIN and MAX per group.
         $ends = DialogMessage::query()
             ->whereIn('dialog_id', $dialogIds)
             ->groupBy('dialog_id')

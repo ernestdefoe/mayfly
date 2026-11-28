@@ -24,7 +24,7 @@ class DialogTimer extends AbstractModel
 
     public $incrementing = false;
 
-    protected $guarded = [];
+    protected $fillable = ['dialog_id', 'seconds', 'mode', 'set_by_user_id', 'set_at'];
 
     protected $casts = [
         'dialog_id' => 'integer',

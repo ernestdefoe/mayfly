@@ -5,8 +5,4 @@ export default class Expiry extends Model {
   endsAt() {
     return Model.attribute<string | null>('endsAt').call(this);
   }
-
-  maxAt() {
-    return Model.attribute<string>('maxAt').call(this);
-  }
 }

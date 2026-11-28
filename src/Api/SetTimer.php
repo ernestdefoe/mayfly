@@ -11,7 +11,9 @@ use ErnestDefoe\Mayfly\Model\TimerEvent;
 use ErnestDefoe\Mayfly\Timer;
 use Flarum\Foundation\ValidationException;
 use Flarum\Locale\TranslatorInterface;
+use Flarum\Messages\Access\MessagingPermission;
 use Flarum\Messages\Dialog;
+use Flarum\User\Exception\PermissionDeniedException;
 use Flarum\User\User;
 use Illuminate\Contracts\Events\Dispatcher;
 
@@ -39,6 +41,11 @@ class SetTimer
     {
         if (! $this->allowed($actor)) {
             throw new ValidationException(['mayflyTimer' => $this->translator->trans('ernestdefoe-mayfly.api.not_allowed_message')]);
+        }
+
+        // A change is announced in the conversation, so only a member who may still write in it can make one.
+        if (! MessagingPermission::canSendIn($actor, $dialog)) {
+            throw new PermissionDeniedException();
         }
 
         $seconds = is_array($value) ? (int) ($value['seconds'] ?? -1) : -1;

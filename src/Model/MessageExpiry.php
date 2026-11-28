@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ErnestDefoe\Mayfly\Model;
 
 use Carbon\Carbon;
+use ErnestDefoe\Mayfly\Timer;
 use Flarum\Database\AbstractModel;
 use Flarum\User\User;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -29,7 +30,7 @@ class MessageExpiry extends AbstractModel
 
     public $incrementing = false;
 
-    protected $guarded = [];
+    protected $fillable = ['message_id', 'dialog_id', 'author_id', 'seconds', 'mode', 'expires_at', 'max_at'];
 
     protected $casts = [
         'message_id' => 'integer',
@@ -52,16 +53,10 @@ class MessageExpiry extends AbstractModel
      */
     public function endsFor(User $actor, ?ReadExpiry $own): ?Carbon
     {
-        if ($this->mode === 'read' && $actor->id !== $this->author_id) {
+        if ($this->mode === Timer::READ && $actor->id !== $this->author_id) {
             return $own ? $own->expires_at->min($this->max_at) : null;
         }
 
         return $this->expires_at?->min($this->max_at);
-    }
-
-    /** When it goes for good: the countdown, or the safety cap if that comes first. */
-    public function endsAt(): Carbon
-    {
-        return $this->expires_at && $this->expires_at->lt($this->max_at) ? $this->expires_at : $this->max_at;
     }
 }

@@ -19,7 +19,7 @@ class HideExpiredMessages
     {
         $now = Carbon::now();
 
-        $query->whereNotExists(fn (QueryBuilder $query) => $query->selectRaw('1')
+        $query->whereNotExists(fn (QueryBuilder $query) => $query->select('ephemeral_message_expiry.message_id')
             ->from('ephemeral_message_expiry')
             ->whereColumn('ephemeral_message_expiry.message_id', 'dialog_messages.id')
             ->where(fn (QueryBuilder $query) => $query
@@ -30,7 +30,7 @@ class HideExpiredMessages
             return;
         }
 
-        $query->whereNotExists(fn (QueryBuilder $query) => $query->selectRaw('1')
+        $query->whereNotExists(fn (QueryBuilder $query) => $query->select('ephemeral_reads.message_id')
             ->from('ephemeral_reads')
             ->whereColumn('ephemeral_reads.message_id', 'dialog_messages.id')
             ->where('ephemeral_reads.user_id', $actor->id)

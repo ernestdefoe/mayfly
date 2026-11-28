@@ -23,7 +23,7 @@ class ReadExpiry extends AbstractModel
 
     public $incrementing = false;
 
-    protected $guarded = [];
+    protected $fillable = ['message_id', 'user_id', 'expires_at'];
 
     protected $casts = [
         'message_id' => 'integer',

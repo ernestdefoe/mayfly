@@ -3,8 +3,7 @@ import Component, { type ComponentAttrs } from 'flarum/common/Component';
 import Button from 'flarum/common/components/Button';
 import Icon from 'flarum/common/components/Icon';
 import type Model from 'flarum/common/Model';
-import TimerModal from './TimerModal';
-import { durationLabel, READ } from '../timer';
+import { durationLabel, openTimerModal, READ } from '../timer';
 
 export interface BannerAttrs extends ComponentAttrs {
   dialog: Model;
@@ -30,7 +29,7 @@ export default class Banner extends Component<BannerAttrs> {
           ) : null}
         </div>
         {dialog.attribute<boolean>('mayflyCanSet') ? (
-          <Button className="Button Button--link Mayfly-banner-change" onclick={() => app.modal.show(TimerModal, { dialog })}>
+          <Button className="Button Button--link Mayfly-banner-change" onclick={() => openTimerModal(dialog)}>
             {app.translator.trans('ernestdefoe-mayfly.forum.banner.change_button')}
           </Button>
         ) : null}

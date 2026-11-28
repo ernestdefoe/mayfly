@@ -77,6 +77,17 @@ class TimerTest extends MayflyTestCase
     }
 
     #[Test]
+    public function a_member_who_may_no_longer_write_in_the_conversation_cannot_set_one(): void
+    {
+        $this->database()->table('group_permission')->where('permission', 'dialog.sendMessage')->delete();
+
+        [$status] = $this->setTimer(2, 1, 300);
+
+        $this->assertSame(403, $status);
+        $this->assertFalse($this->database()->table('ephemeral_events')->where('dialog_id', 1)->exists());
+    }
+
+    #[Test]
     public function an_outsider_cannot_set_the_timer_of_someone_elses_conversation(): void
     {
         [$status] = $this->setTimer(4, 1, 300);

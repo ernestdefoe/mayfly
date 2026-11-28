@@ -35,51 +35,56 @@ export default function applyStream() {
     this.mayflyLoop?.stop();
   });
 
-  overrideLazy(STREAM, 'content', function (this: Stream, original: () => Mithril.Children[]) {
-    const messages = this.attrs.state
-      .getAllItems()
-      .filter((message) => !gone.has(message.id()!))
-      .sort((a, b) => (a.attribute<number>('number') ?? 0) - (b.attribute<number>('number') ?? 0));
-    const first = this.attrs.dialog.messageRelationshipId('firstMessage');
-
-    this.mayflyPlaced = placeEvents(dialogEvents(this.attrs.dialog), messages, !first || messages[0]?.id() === first, this.attrs.state.atNewestEnd());
-
-    const items = original();
-
-    if (this.mayflyPlaced.after.length) {
-      const reply = items.findIndex((item) => (item as Mithril.Vnode)?.key === 'reply');
-      const notes = (
-        <div className="MessageStream-item Mayfly-events" key="mayfly-events">
-          {this.mayflyPlaced.after.map(eventRow)}
-        </div>
-      );
-
-      items.splice(reply === -1 ? items.length : reply, 0, notes);
-    }
-
-    return items;
-  });
-
-  overrideLazy(STREAM, 'messageItem', function (this: Stream, original: (message: Model) => Mithril.Vnode<any, any>, message: Model) {
-    const id = message.id()!;
-
-    // A message that has gone keeps no place in the stream; holes are allowed in Mithril's keyed lists.
-    if (gone.has(id)) return null;
-
-    const vnode = original(message);
-    const notes = this.mayflyPlaced?.before.get(id);
-
-    if (leaving.has(id)) {
-      vnode.attrs.className = classList(vnode.attrs.className, 'Mayfly-leaving');
-      vnode.attrs.style = `--mayfly-height: ${heights.get(id) || 0}px`;
-    }
-
-    if (notes && Array.isArray(vnode.children)) vnode.children.unshift(...notes.map(eventRow));
-
-    return vnode;
-  });
+  overrideLazy(STREAM, 'content', withEventNotes);
+  overrideLazy(STREAM, 'messageItem', withFadeAndNotes);
 
   extendLazy(MESSAGE, 'headerItems', function (this: { attrs: { message: Model } }, items: ItemList<Mithril.Children>) {
     items.add('mayfly', <Chip message={this.attrs.message} />, -10);
   });
+}
+
+/** The stream's items, with the timer notes after the newest messages when they belong there. */
+function withEventNotes(this: Stream, original: () => Mithril.Children[]) {
+  const messages = this.attrs.state
+    .getAllItems()
+    .filter((message) => !gone.has(message.id()!))
+    .sort((a, b) => (a.attribute<number>('number') ?? 0) - (b.attribute<number>('number') ?? 0));
+  const first = this.attrs.dialog.messageRelationshipId('firstMessage');
+
+  this.mayflyPlaced = placeEvents(dialogEvents(this.attrs.dialog), messages, !first || messages[0]?.id() === first, this.attrs.state.atNewestEnd());
+
+  const items = original();
+
+  if (this.mayflyPlaced.after.length) {
+    const reply = items.findIndex((item) => (item as Mithril.Vnode)?.key === 'reply');
+    const notes = (
+      <div className="MessageStream-item Mayfly-events" key="mayfly-events">
+        {this.mayflyPlaced.after.map(eventRow)}
+      </div>
+    );
+
+    items.splice(reply === -1 ? items.length : reply, 0, notes);
+  }
+
+  return items;
+}
+
+/** One message: gone, fading out, or with the timer notes that came just before it. */
+function withFadeAndNotes(this: Stream, original: (message: Model) => Mithril.Vnode<any, any>, message: Model) {
+  const id = message.id()!;
+
+  // A message that has gone keeps no place in the stream; holes are allowed in Mithril's keyed lists.
+  if (gone.has(id)) return null;
+
+  const vnode = original(message);
+  const notes = this.mayflyPlaced?.before.get(id);
+
+  if (leaving.has(id)) {
+    vnode.attrs.className = classList(vnode.attrs.className, 'Mayfly-leaving');
+    vnode.attrs.style = `--mayfly-height: ${heights.get(id) || 0}px`;
+  }
+
+  if (notes && Array.isArray(vnode.children)) vnode.children.unshift(...notes.map(eventRow));
+
+  return vnode;
 }
