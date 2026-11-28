@@ -88,6 +88,22 @@ class TimerTest extends MayflyTestCase
     }
 
     #[Test]
+    public function one_member_can_change_it_once_every_few_seconds(): void
+    {
+        $change = fn (int $seconds) => $this->send($this->request('PATCH', '/api/dialogs/1', ['authenticatedAs' => 2, 'json' => ['data' => [
+            'type' => 'dialogs',
+            'id' => '1',
+            'attributes' => ['mayflyTimer' => ['seconds' => $seconds, 'mode' => 'sent']],
+        ]]]))->getStatusCode();
+
+        $this->assertSame(200, $change(300));
+        $this->assertSame(429, $change(3600));
+
+        $this->travel(11);
+        $this->assertSame(200, $change(3600));
+    }
+
+    #[Test]
     public function an_outsider_cannot_set_the_timer_of_someone_elses_conversation(): void
     {
         [$status] = $this->setTimer(4, 1, 300);

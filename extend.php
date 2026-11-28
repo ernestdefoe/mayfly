@@ -23,6 +23,7 @@ use ErnestDefoe\Mayfly\Model\MessageExpiry;
 use ErnestDefoe\Mayfly\Model\ReadExpiry;
 use ErnestDefoe\Mayfly\Realtime\PushToMembers;
 use ErnestDefoe\Mayfly\Search;
+use ErnestDefoe\Mayfly\TimerThrottler;
 use Flarum\Api\Endpoint;
 use Flarum\Api\Resource\ForumResource;
 use Flarum\Extend;
@@ -80,6 +81,9 @@ return [
         ->fields(Api\ForumFields::class),
 
     new Extend\ApiResource(Api\ExpiryResource::class),
+
+    (new Extend\ThrottleApi())
+        ->set('mayflyTimer', TimerThrottler::class),
 
     (new Extend\SearchDriver(DatabaseSearchDriver::class))
         ->addSearcher(MessageExpiry::class, Search\ExpirySearcher::class)
