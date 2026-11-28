@@ -69,8 +69,8 @@ php flarum cache:clear
 
 - [flarum/realtime](https://github.com/flarum/realtime): messages fade out on every open screen the moment they
   expire, and a timer change shows at once. Without it, an open conversation checks every 30 seconds.
-- [Rosetta](https://github.com/ernestdefoe/rosetta): translations of a message are deleted with it.
-- [AI Helper](https://github.com/ernestdefoe/ai-helper): bug reports its bot logged from a message are deleted with it.
+- [Rosetta](https://ernestdefoe.online/kb/ext-rosetta): translations of a message are deleted with it.
+- [AI Helper](https://ernestdefoe.online/kb/ext-ai-helper): bug reports its bot logged from a message are deleted with it.
 
 Mentions in a message, its notifications and its search entry go with it as well.
 
@@ -78,8 +78,15 @@ Mentions in a message, its notifications and its search entry go with it as well
 
 Anything that keeps its own copy of a message's text can delete it when the message expires: listen for
 `ErnestDefoe\Mayfly\Event\MessagesExpiring` (it carries the message ids, and is fired before the delete). A message
-that will disappear has an `mayflyExpiry` relation (a row in `ephemeral_message_expiry`) from the moment it is saved,
+that will disappear has a `mayflyExpiry` relation (a row in `ephemeral_message_expiry`) from the moment it is saved,
 before core's `Created` event, so a listener can leave its text out of anything that leaves the forum.
+
+## Not yet
+
+- **Holding a reported message.** A message someone reports should wait for the moderators instead of disappearing
+  under them. Flarum can't report a private message yet (flarum/flags only knows posts), so there is nothing to hold
+  for. When a way to report messages arrives, Mayfly will keep a reported message until the report is handled, then
+  restart its timer (or delete it at once if its time has passed).
 
 ## Thanks
 
