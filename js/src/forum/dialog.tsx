@@ -6,8 +6,9 @@ import type Model from 'flarum/common/Model';
 import type ItemList from 'flarum/common/utils/ItemList';
 import type Mithril from 'mithril';
 import Banner from './components/Banner';
+// Bundled, not a lazy chunk: webpack's chunk loader would add more to forum.js than this 0.9 KB (gzip) dialog weighs.
+import TimerModal from './components/TimerModal';
 import { gone } from './leaving';
-import { openTimerModal } from './timer';
 
 const SECTION = 'ext:flarum/messages/forum/components/DialogSection';
 const LIST_ITEM = 'ext:flarum/messages/forum/components/DialogListItem';
@@ -28,7 +29,7 @@ export default function applyDialog() {
 
     items.add(
       'mayfly',
-      <Button icon="fas fa-hourglass-half" onclick={() => openTimerModal(dialog)}>
+      <Button icon="fas fa-hourglass-half" onclick={() => app.modal.show(TimerModal, { dialog })}>
         {app.translator.trans('ernestdefoe-mayfly.forum.controls.timer_button')}
       </Button>
     );

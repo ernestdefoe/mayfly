@@ -27,8 +27,3 @@ export function durationLabel(seconds: number) {
 export function reducedMotion(): boolean {
   return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
-
-/** The timer dialog is opened rarely, so it is a chunk of its own, loaded on first use. */
-export function openTimerModal(dialog: Model): void {
-  app.modal.show(() => import('./components/TimerModal'), { dialog });
-}
