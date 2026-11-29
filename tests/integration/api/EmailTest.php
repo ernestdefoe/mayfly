@@ -19,7 +19,7 @@ class EmailTest extends MayflyTestCase
     {
         $container = $this->app()->getContainer();
 
-        return $container->make(Factory::class)->make("flarum-messages::emails.$view.messageReceived", [
+        $email = $container->make(Factory::class)->make("flarum-messages::emails.$view.messageReceived", [
             'blueprint' => new MessageReceivedBlueprint(DialogMessage::query()->findOrFail($messageId)),
             'url' => $container->make(UrlGenerator::class),
             'translator' => $container->make(TranslatorInterface::class),
@@ -31,6 +31,12 @@ class EmailTest extends MayflyTestCase
             'settingsLink' => '',
             'type' => 'messageReceived',
         ])->render();
+
+        // Flarum 2.1 holds every translation parameter out of a mail view as a marker and puts it back when the
+        // mail is sent (Flarum\Mail\MutateEmail); do the same here. Flarum 2.0 has no markers.
+        $safe = 'Flarum\\Mail\\SafeSubstitution';
+
+        return class_exists($safe) ? $safe::restore($email, escape: $view === 'html') : $email;
     }
 
     /**
