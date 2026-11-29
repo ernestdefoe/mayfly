@@ -47,12 +47,21 @@ class EmailTest extends MayflyTestCase
     {
         $container = $this->app()->getContainer();
         $message = DialogMessage::query()->findOrFail($messageId);
-        $text = $container->make(TranslatorInterface::class)->trans($key, [
+        $translator = $container->make(TranslatorInterface::class);
+        $formatter = $container->make(Formatter::class);
+
+        // Flarum 2.1 keeps translation parameters out of the parser in mail views, so an email is built with its
+        // mail translator and formatter (as core's mail view composer does). Flarum 2.0 has neither.
+        $mailTranslator = 'Flarum\\Mail\\MailTranslator';
+        $mailFormatter = 'Flarum\\Mail\\MailFormatter';
+        $marked = $view === 'html' && class_exists($mailTranslator);
+
+        $text = ($marked ? new $mailTranslator($translator) : $translator)->trans($key, [
             '{user_display_name}' => $message->user->display_name,
             '{url}' => $container->make(UrlGenerator::class)->to('forum')->route('messages.dialog', ['id' => $message->dialog_id, 'near' => $message->id]),
         ] + $extra);
 
-        return $view === 'html' ? $container->make(Formatter::class)->convert($text) : $text;
+        return $view === 'html' ? ($marked ? new $mailFormatter($formatter) : $formatter)->convert($text) : $text;
     }
 
     #[Test]
