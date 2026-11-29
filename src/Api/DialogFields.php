@@ -10,8 +10,8 @@ use ErnestDefoe\Mayfly\Timer;
 use Flarum\Api\Context;
 use Flarum\Api\Endpoint\Show;
 use Flarum\Api\Endpoint\Update;
-use Flarum\Messages\Api\Resource\DialogResource;
 use Flarum\Api\Schema;
+use Flarum\Messages\Api\Resource\DialogResource;
 use Flarum\Messages\Dialog;
 
 /**
