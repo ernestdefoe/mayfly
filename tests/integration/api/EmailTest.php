@@ -33,19 +33,34 @@ class EmailTest extends MayflyTestCase
         ])->render();
     }
 
+    /**
+     * The body the view should print, from the translator rather than a literal key: Flarum 2.0's test forum leaves
+     * the key untranslated, while 2.1 falls back to the default language and prints the English sentence.
+     */
+    protected function body(int $messageId, string $key, string $view, array $extra = []): string
+    {
+        $container = $this->app()->getContainer();
+        $message = DialogMessage::query()->findOrFail($messageId);
+        $text = $container->make(TranslatorInterface::class)->trans($key, [
+            '{user_display_name}' => $message->user->display_name,
+            '{url}' => $container->make(UrlGenerator::class)->to('forum')->route('messages.dialog', ['id' => $message->dialog_id, 'near' => $message->id]),
+        ] + $extra);
+
+        return $view === 'html' ? $container->make(Formatter::class)->convert($text) : $text;
+    }
+
     #[Test]
     public function a_disappearing_message_is_left_out_of_the_email(): void
     {
         $this->setTimer(2, 1, 300);
         $id = $this->sendMessage(2, 1, 'Top secret plans');
 
-        // The test forum has no language pack, so translations show as their keys.
         foreach (['plain', 'html'] as $view) {
             $email = $this->render($id, $view);
 
             $this->assertStringNotContainsString('Top secret plans', $email, $view);
-            $this->assertStringContainsString("ernestdefoe-mayfly.email.{$view}_body", $email, $view);
-            $this->assertStringNotContainsString('flarum-messages.email.message_received', $email, $view);
+            $this->assertStringContainsString($this->body($id, "ernestdefoe-mayfly.email.{$view}_body", $view), $email, $view);
+            $this->assertStringNotContainsString($this->body($id, "flarum-messages.email.message_received.$view.body", $view, ['{content}' => 'Top secret plans']), $email, $view);
         }
     }
 
@@ -54,7 +69,7 @@ class EmailTest extends MayflyTestCase
     {
         $id = $this->sendMessage(2, 1, 'Ordinary news');
 
-        $this->assertStringContainsString('flarum-messages.email.message_received.plain.body', $this->render($id, 'plain'));
+        $this->assertStringContainsString($this->body($id, 'flarum-messages.email.message_received.plain.body', 'plain', ['{content}' => 'Ordinary news']), $this->render($id, 'plain'));
         $this->assertStringContainsString('Ordinary news', $this->render($id, 'html'));
     }
 }
