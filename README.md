@@ -1,5 +1,7 @@
 # Mayfly
 
+[![Floxum code review](https://floxum.com/extension/ernestdefoe/mayfly/badge/review)](https://floxum.com/extension/ernestdefoe/mayfly#code-review)
+
 Disappearing messages for Flarum 2's Messages. Either person in a conversation can set a timer, and new messages
 delete themselves for everyone when it runs out: counted from when they were sent, or (like Signal) from when each
 person first reads them. A small clock on each message counts down, and when time is up the message fades out of the
