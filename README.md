@@ -54,9 +54,11 @@ The settings page and the timer dialog say so too.
 
 ```sh
 composer require ernestdefoe/mayfly
-php flarum migrate
+php flarum extension:enable ernestdefoe-mayfly
 php flarum cache:clear
 ```
+
+Enabling runs Mayfly's migrations; you can enable it in the admin panel instead of with the command.
 
 Expired messages are hidden the moment their time is up, and deleted by Flarum's scheduler, so it must be running
 (`php flarum schedule:run` every minute from cron).
