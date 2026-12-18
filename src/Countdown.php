@@ -22,6 +22,9 @@ class Countdown
 {
     protected const CHUNK = 500;
 
+    /** Which of flarum/messages 2.1's dialog_user columns this forum has, looked up once. */
+    protected ?array $columns = null;
+
     public function __construct(
         protected Dispatcher $events
     ) {
@@ -104,6 +107,10 @@ class Countdown
         $query->select('dialog_user.user_id')
             ->from('dialog_user')
             ->whereColumn('dialog_user.dialog_id', 'ephemeral_message_expiry.dialog_id')
+            // From flarum/messages 2.1 a member who left keeps their row, and a row can be for someone who is not a
+            // recipient: as core's Dialog::users(), neither is waited for, or the message would never disappear.
+            ->when($this->has('left_at'), fn (QueryBuilder $query) => $query->whereNull('dialog_user.left_at'))
+            ->when($this->has('is_recipient'), fn (QueryBuilder $query) => $query->where('dialog_user.is_recipient', true))
             // A deleted member's row goes by cascade, which SQLite may not enforce.
             ->whereExists(fn (QueryBuilder $query) => $query->select('users.id')->from('users')->whereColumn('users.id', 'dialog_user.user_id'))
             ->where(fn (QueryBuilder $query) => $query
@@ -113,5 +120,12 @@ class Countdown
                 ->from('ephemeral_reads')
                 ->whereColumn('ephemeral_reads.message_id', 'ephemeral_message_expiry.message_id')
                 ->whereColumn('ephemeral_reads.user_id', 'dialog_user.user_id'));
+    }
+
+    protected function has(string $column): bool
+    {
+        $this->columns ??= MessageExpiry::query()->getConnection()->getSchemaBuilder()->getColumnListing('dialog_user');
+
+        return in_array($column, $this->columns, true);
     }
 }

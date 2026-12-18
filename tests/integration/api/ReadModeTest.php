@@ -76,6 +76,26 @@ class ReadModeTest extends MayflyTestCase
     }
 
     #[Test]
+    public function in_a_group_it_does_not_wait_for_a_member_who_left(): void
+    {
+        // flarum/messages 2.1 keeps a leaver's dialog_user row, with left_at set. On 2.0 the column is added here.
+        $schema = $this->database()->getSchemaBuilder();
+        if (! $schema->hasColumn('dialog_user', 'left_at')) {
+            $schema->table('dialog_user', fn ($table) => $table->dateTime('left_at')->nullable());
+        }
+
+        $this->setTimer(2, 2, 300, 'read');
+        $id = $this->sendMessage(2, 2);
+        $this->database()->table('dialog_user')->where('dialog_id', 2)->where('user_id', 4)->update(['left_at' => date('Y-m-d H:i:s')]);
+
+        $this->read(3, 2, $id);
+
+        $this->assertNotNull($this->database()->table('ephemeral_message_expiry')->where('message_id', $id)->value('expires_at'), 'Cat left, so Bob was the last to read it');
+        $this->travel(301);
+        $this->assertSame(1, $this->purge());
+    }
+
+    #[Test]
     public function the_safety_cap_deletes_it_when_nobody_reads_it(): void
     {
         $this->setting('ernestdefoe-mayfly.max_seconds', 86400);
