@@ -18,16 +18,17 @@ type WithDialog = { attrs: { dialog: Model & { messageRelationshipId(name: 'firs
 
 /** The banner and the timer control on a conversation, and the conversation list's previews. */
 export default function applyDialog() {
-  // Above the messages: the section holds only the stream; the page's hero heads the conversation (flarum/messages 2.1).
-  extendLazy(SECTION, 'view', function (this: WithDialog, vdom: Mithril.Vnode) {
-    if (Array.isArray(vdom.children)) vdom.children.unshift(<Banner dialog={this.attrs.dialog} />);
+  // Above the messages: after the section's own header up to Flarum 2.1.0-beta.3, first from beta.4,
+  // where the page's hero heads the conversation and the section holds only the stream.
+  extendLazy(SECTION, 'view', function (this: WithDialog & { actionItems?: unknown }, vdom: Mithril.Vnode) {
+    if (Array.isArray(vdom.children)) vdom.children.splice(typeof this.actionItems === 'function' ? 1 : 0, 0, <Banner dialog={this.attrs.dialog} />);
   });
 
-  // The conversation's menu, on the hero.
-  extendLazy(HERO, 'controlItems', function (this: WithDialog, items: ItemList<Mithril.Children>) {
+  // The conversation's menu: the section's up to 2.1.0-beta.3, the hero's from beta.4 (each has it only there).
+  const timerControl = function (this: WithDialog, items: ItemList<Mithril.Children> | undefined) {
     const dialog = this.attrs.dialog;
 
-    if (!dialog?.attribute<boolean>('mayflyCanSet')) return;
+    if (!items || !dialog?.attribute<boolean>('mayflyCanSet')) return;
 
     items.add(
       'mayfly',
@@ -35,7 +36,10 @@ export default function applyDialog() {
         {app.translator.trans('ernestdefoe-mayfly.forum.controls.timer_button')}
       </Button>
     );
-  });
+  };
+
+  extendLazy(SECTION, 'controlItems', timerControl);
+  extendLazy(HERO, 'controlItems', timerControl);
 
   // A conversation whose messages have all disappeared stays in the list, saying so.
   overrideLazy(LIST_ITEM, 'preview', function (this: WithDialog, original: () => Mithril.Children) {

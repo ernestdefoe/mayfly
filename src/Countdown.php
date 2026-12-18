@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ErnestDefoe\Mayfly;
 
 use Carbon\Carbon;
+use Composer\InstalledVersions;
 use ErnestDefoe\Mayfly\Event\CountdownsStarted;
 use ErnestDefoe\Mayfly\Model\MessageExpiry;
 use ErnestDefoe\Mayfly\Model\ReadExpiry;
@@ -21,6 +22,12 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
 class Countdown
 {
     protected const CHUNK = 500;
+
+    /**
+     * flarum/messages 2.1.0-beta.3 keeps the dialog_user row of a member who left (left_at set) and of
+     * someone who is not a recipient (is_recipient false). Read from the installed version, not the schema.
+     */
+    protected ?bool $keepsLeavers = null;
 
     public function __construct(
         protected Dispatcher $events
@@ -106,8 +113,9 @@ class Countdown
             ->whereColumn('dialog_user.dialog_id', 'ephemeral_message_expiry.dialog_id')
             // From flarum/messages 2.1 a member who left keeps their row, and a row can be for someone who is not a
             // recipient: as core's Dialog::users(), neither is waited for, or the message would never disappear.
-            ->whereNull('dialog_user.left_at')
-            ->where('dialog_user.is_recipient', true)
+            ->when($this->keepsLeavers(), fn (QueryBuilder $query) => $query
+                ->whereNull('dialog_user.left_at')
+                ->where('dialog_user.is_recipient', true))
             // A deleted member's row goes by cascade, which SQLite may not enforce.
             ->whereExists(fn (QueryBuilder $query) => $query->select('users.id')->from('users')->whereColumn('users.id', 'dialog_user.user_id'))
             ->where(fn (QueryBuilder $query) => $query
@@ -117,5 +125,12 @@ class Countdown
                 ->from('ephemeral_reads')
                 ->whereColumn('ephemeral_reads.message_id', 'ephemeral_message_expiry.message_id')
                 ->whereColumn('ephemeral_reads.user_id', 'dialog_user.user_id'));
+    }
+
+    protected function keepsLeavers(): bool
+    {
+        $version = InstalledVersions::isInstalled('flarum/messages') ? (string) InstalledVersions::getVersion('flarum/messages') : '';
+
+        return $this->keepsLeavers ??= $version !== '' && version_compare($version, '2.1.0.0-beta3', '>=');
     }
 }
