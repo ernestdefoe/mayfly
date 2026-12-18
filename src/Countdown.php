@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ErnestDefoe\Mayfly;
 
 use Carbon\Carbon;
+use Composer\InstalledVersions;
 use ErnestDefoe\Mayfly\Event\CountdownsStarted;
 use ErnestDefoe\Mayfly\Model\MessageExpiry;
 use ErnestDefoe\Mayfly\Model\ReadExpiry;
@@ -22,8 +23,11 @@ class Countdown
 {
     protected const CHUNK = 500;
 
-    /** Which of flarum/messages 2.1's dialog_user columns this forum has, looked up once. */
-    protected ?array $columns = null;
+    /**
+     * flarum/messages 2.1.0-beta.3 keeps the dialog_user row of a member who left (left_at set) and of
+     * someone who is not a recipient (is_recipient false). Read from the installed version, not the schema.
+     */
+    protected ?bool $keepsLeavers = null;
 
     public function __construct(
         protected Dispatcher $events
@@ -109,8 +113,9 @@ class Countdown
             ->whereColumn('dialog_user.dialog_id', 'ephemeral_message_expiry.dialog_id')
             // From flarum/messages 2.1 a member who left keeps their row, and a row can be for someone who is not a
             // recipient: as core's Dialog::users(), neither is waited for, or the message would never disappear.
-            ->when($this->has('left_at'), fn (QueryBuilder $query) => $query->whereNull('dialog_user.left_at'))
-            ->when($this->has('is_recipient'), fn (QueryBuilder $query) => $query->where('dialog_user.is_recipient', true))
+            ->when($this->keepsLeavers(), fn (QueryBuilder $query) => $query
+                ->whereNull('dialog_user.left_at')
+                ->where('dialog_user.is_recipient', true))
             // A deleted member's row goes by cascade, which SQLite may not enforce.
             ->whereExists(fn (QueryBuilder $query) => $query->select('users.id')->from('users')->whereColumn('users.id', 'dialog_user.user_id'))
             ->where(fn (QueryBuilder $query) => $query
@@ -122,10 +127,10 @@ class Countdown
                 ->whereColumn('ephemeral_reads.user_id', 'dialog_user.user_id'));
     }
 
-    protected function has(string $column): bool
+    protected function keepsLeavers(): bool
     {
-        $this->columns ??= MessageExpiry::query()->getConnection()->getSchemaBuilder()->getColumnListing('dialog_user');
+        $version = InstalledVersions::isInstalled('flarum/messages') ? (string) InstalledVersions::getVersion('flarum/messages') : '';
 
-        return in_array($column, $this->columns, true);
+        return $this->keepsLeavers ??= $version !== '' && version_compare($version, '2.1.0.0-beta3', '>=');
     }
 }

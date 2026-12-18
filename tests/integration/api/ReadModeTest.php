@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ErnestDefoe\Mayfly\Tests\integration\api;
 
 use ErnestDefoe\Mayfly\Tests\integration\MayflyTestCase;
+use Composer\InstalledVersions;
 use PHPUnit\Framework\Attributes\Test;
 
 class ReadModeTest extends MayflyTestCase
@@ -78,10 +79,9 @@ class ReadModeTest extends MayflyTestCase
     #[Test]
     public function in_a_group_it_does_not_wait_for_a_member_who_left(): void
     {
-        // flarum/messages 2.1 keeps a leaver's dialog_user row, with left_at set. On 2.0 the column is added here.
-        $schema = $this->database()->getSchemaBuilder();
-        if (! $schema->hasColumn('dialog_user', 'left_at')) {
-            $schema->table('dialog_user', fn ($table) => $table->dateTime('left_at')->nullable());
+        // flarum/messages 2.1 keeps a leaver's dialog_user row, with left_at set.
+        if (version_compare((string) InstalledVersions::getVersion('flarum/messages'), '2.1.0.0-beta3', '<')) {
+            $this->markTestSkipped('flarum/messages before 2.1.0-beta.3 deletes the row of a member who leaves.');
         }
 
         $this->setTimer(2, 2, 300, 'read');
