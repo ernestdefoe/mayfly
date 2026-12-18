@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace ErnestDefoe\Mayfly\Tests\integration\api;
 
-use ErnestDefoe\Mayfly\Tests\integration\MayflyTestCase;
 use Composer\InstalledVersions;
+use ErnestDefoe\Mayfly\Tests\integration\MayflyTestCase;
 use PHPUnit\Framework\Attributes\Test;
 
 class ReadModeTest extends MayflyTestCase
