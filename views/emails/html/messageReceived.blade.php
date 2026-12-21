@@ -21,7 +21,7 @@ $mayflySender = $blueprint->message->user->display_name ?? $translator->trans('c
 
     <x-slot:preview>
         @unless ($mayflyTimed)
-            {!! $blueprint->message->formatContent() !!}
+            {!! method_exists($blueprint->message, 'formatContentFor') ? $blueprint->message->formatContentFor($user) : $blueprint->message->formatContent() !!}
         @endunless
     </x-slot:preview>
 </x-mail::html.notification>

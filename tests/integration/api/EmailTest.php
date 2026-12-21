@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace ErnestDefoe\Mayfly\Tests\integration\api;
 
 use ErnestDefoe\Mayfly\Tests\integration\MayflyTestCase;
+use Flarum\Extend;
 use Flarum\Formatter\Formatter;
+use Flarum\Http\RequestUtil;
 use Flarum\Http\UrlGenerator;
 use Flarum\Locale\TranslatorInterface;
 use Flarum\Messages\DialogMessage;
@@ -86,5 +88,33 @@ class EmailTest extends MayflyTestCase
 
         $this->assertStringContainsString($this->body($id, 'flarum-messages.email.message_received.plain.body', 'plain', ['{content}' => 'Ordinary news']), $this->render($id, 'plain'));
         $this->assertStringContainsString('Ordinary news', $this->render($id, 'html'));
+    }
+
+    /**
+     * Like core's own email (Flarum 2.1.0), the message is shown as its recipient (bob) sees it, not as a guest:
+     * what a mention or a gated extension hides from bob stays out of his inbox. The extenders write the
+     * viewer's name in, so the email shows whom it was rendered for.
+     */
+    #[Test]
+    public function the_message_is_shown_as_its_recipient_sees_it(): void
+    {
+        if (! method_exists(DialogMessage::class, 'getContentFor')) {
+            $this->markTestSkipped('Flarum before 2.1.0 renders emails as a guest.');
+        }
+
+        $this->extend(
+            (new Extend\Formatter())
+                ->unparse(fn ($context, string $xml, $viewer = null) => str_replace('VIEWER', 'seen-by-'.($viewer->username ?? 'guest'), $xml))
+                ->render(fn ($renderer, $context, string $xml, $request = null) => str_replace('VIEWER', 'seen-by-'.($request ? RequestUtil::getActor($request)->username ?? 'guest' : 'guest'), $xml))
+        );
+
+        $id = $this->sendMessage(2, 1, 'Note for VIEWER');
+
+        foreach (['plain', 'html'] as $view) {
+            $email = $this->render($id, $view);
+
+            $this->assertStringContainsString('seen-by-bob', $email, $view);
+            $this->assertStringNotContainsString('seen-by-guest', $email, $view);
+        }
     }
 }
